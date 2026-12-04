@@ -22,6 +22,7 @@ Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: ganze
 | offen | **Graz-Umgebung, Lagen nachschärfen** — 5 Einrichtungen tragen „(Lage ungefähr)“: VS Feldkirchen, VS Kalsdorf, VS Pirka, Haus Weinitzen, Gepflegt Wohnen Hart |
 | niedrig | **Exposé-Überreste** — `CreateExpose.tsx`, `PDFTemplate.tsx` u. a. liegen im Repo, Einbindung ungeprüft |
 | niedrig | **Quiz-Dateien aufräumen** — `Home.tsx`, `QuizLocation.tsx`, `QuizName.tsx`, `Progress.tsx`, `useProgress.ts`, `streets.ts` liegen noch im Repo (tree-shaked) |
+| optional | **Adress-Suche am Handy** — das Suchfeld ist dort ausgeblendet; „Route“ zu einer Adresse geht nur am Desktop |
 | optional | **Weitere POI-Layer** — Apotheken, Kindergärten etc. leicht ergänzbar dank generischem `poiMarkers`-System |
 | optional | **Bekannte Straßen geräteübergreifend** — aktuell nur localStorage; bei Bedarf Supabase-Anbindung |
 | optional | **Bottom-Sheet Drag-Geste** — derzeit nur Toggle-Button (3 States); Drag-Geste später nachrüstbar |
@@ -36,9 +37,9 @@ Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: ganze
 - ✅ **Bezirk Leibnitz:** 29 Gemeinden, 3.438 Straßen (210 Haupt, 68 Neben), Gemeindegrenzen. Einrichtungen geprüft gegen dieselben drei amtlichen Quellen plus Landesliste „Betreutes Wohnen“: 72 Schulen, 22 Pflegeheime, 9 Betreutes Wohnen, LKH Wagna. Datenskript kann jetzt ganze Bezirke (eine Zeile mit Bezirks-Relation und Gemeindekennzahl)
 - ✅ **Graz-Umgebung auf den ganzen Bezirk erweitert** (Svens Hinweis: es fehlten Pflegeheime – sie lagen in den 32 nicht erfassten Gemeinden): 36 Gemeinden, 4.709 Straßen, 78 Schulen, 32 Pflegeheime, 16 Betreutes Wohnen, 7 Spitäler/Reha-Kliniken. Schlüssel der ersten vier Gemeinden unverändert, alte Häkchen gültig
 - ✅ **Route in Google Maps:** Link im Popup jedes Pins, in der Fußzeile der Liste bei gewählter Straße und nach einer Adress-Suche. Öffnet Google Maps mit dem Ziel, Start = eigener Standort. Kein eigener Routenplaner (bewusst: kein Dienst, keine Kosten). Suchtreffer heißen jetzt „Dorfplatz 20“ statt „20“
-- ✅ **Handy (Symbol am Home-Bildschirm):** „Route“ ist ein blauer Knopf, Fußzeile hält Abstand zum Home-Balken, Kopfzeile zum Bereich der Statusleiste (`viewport-fit=cover` + `env(safe-area-inset-…)`, `theme-color` weiß). Ob der Schleier über der Kopfzeile damit weg ist, muss Sven am iPhone bestätigen
-- ✅ **Handy, zweiter Anlauf:** Kopfzeile verschwand nach Tippen ins Suchfeld und der Schleier blieb. Seite jetzt festgenagelt (`body` fixed, `h-full` statt `h-screen`, Zurückspringen nach Tastatur in `main.tsx`); in der Home-Bildschirm-App weißer Streifen über der Kopfzeile. Bestätigung am iPhone durch Sven offen
-- ✅ **Route ohne Aufklappen (Handy):** Bei gewählter Straße zeigt die zugeklappte Leiste Straßenname + Gemeinde (Tipp öffnet die Liste) und rechts den „Route“-Knopf
+- ✅ **Handy (Symbol am Home-Bildschirm):** „Route“ ist ein blauer Knopf, Fußzeile hält Abstand zum Home-Balken, Kopfzeile zum Bereich der Statusleiste (`viewport-fit=cover` + `env(safe-area-inset-…)`, `theme-color` weiß). Der Schleier blieb – siehe nächster Punkt
+- ✅ **Handy, zweiter Anlauf:** Kopfzeile verschwand nach Tippen ins Suchfeld und der Schleier blieb. Seite jetzt festgenagelt (`body` fixed, `h-full` statt `h-screen`, Zurückspringen nach Tastatur in `main.tsx`); in der Home-Bildschirm-App weißer Streifen über der Kopfzeile. Von Sven am iPhone bestätigt
+- ✅ **Route ohne Aufklappen (Handy):** Bei gewählter Straße zeigt die zugeklappte Leiste Straßenname + Gemeinde (Tipp öffnet die Liste) und rechts den „Route“-Knopf. Von Sven am iPhone bestätigt
 - ✅ **Datenskript im Repo:** `scripts/gebiet-daten.mjs` (Overpass mit Ausweichservern, Zuordnung der Wege zur Gemeinde über die Grenzpolygone)
 
 ### 03.05.2026 — Session 16
