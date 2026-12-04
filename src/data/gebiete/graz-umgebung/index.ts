@@ -1,4 +1,4 @@
-// Gebiet „Graz-Umgebung“: Kainbach, Laßnitzhöhe, Nestelbach, St. Marein
+// Gebiet „Graz-Umgebung“: ganzer Bezirk, 36 Gemeinden (bis 04.12.2026 nur Kainbach, Laßnitzhöhe, Nestelbach, St. Marein)
 import { strassenHN } from "./strassen-hn";
 import { grenzen } from "./grenzen";
 import { seniorenheime, spitaeler, schulen } from "./einrichtungen";

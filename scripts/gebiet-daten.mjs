@@ -23,18 +23,14 @@ const CACHE = join(ROOT, "scripts", ".cache");
 //   rel["boundary"="administrative"]["admin_level"="8"]["name"~"…"];out tags;
 // Achtung Schreibweise: „St. Marein bei Graz“ steht in OSM mit „St.“, nicht „Sankt“.
 const GEBIETE = {
-  "graz-umgebung": {
-    gemeinden: [
-      { name: "Kainbach", rel: 34878 },
-      { name: "Laßnitzhöhe", rel: 34880 },
-      { name: "Nestelbach", rel: 3813847 },
-      { name: "St. Marein", rel: 3815771 },
-    ],
-  },
+  // Bis 04.12.2026 nur vier Gemeinden (Kainbach 34878, Laßnitzhöhe 34880, Nestelbach 3813847, St. Marein 3815771),
+  // als Liste eingetragen: "graz-umgebung": { gemeinden: [{ name: "Kainbach", rel: 34878 }, …] }
+  // Diese Listen-Form gibt es weiterhin für Gebiete, die kein ganzer Bezirk sind.
   // Ganzer politischer Bezirk: Gemeinden werden über die Gemeindekennzahl (ref:at:gkz) selbst gesucht.
   // bezirk = OSM-Relation der Bezirksgrenze (admin_level=6), gkz = Anfang der Gemeindekennzahlen
   // grenzAbstand: Mindestabstand der Grenzpunkte in Grad (0.0003 ≈ 30 m) – bei großen Gebieten gröber, spart Dateigröße
   leibnitz: { bezirk: 36182, gkz: "610", grenzAbstand: 0.0003 },
+  "graz-umgebung": { bezirk: 34676, gkz: "606", grenzAbstand: 0.0003 },
 };
 
 /** Gemeindenamen für Liste und Filter kürzen: „Sankt Veit in der Südsteiermark“ → „St. Veit“ */

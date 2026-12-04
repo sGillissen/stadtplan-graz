@@ -22,9 +22,10 @@ export const gebiete: Gebiet[] = [
   {
     id: "graz-umgebung",
     name: "Graz-Umgebung",
-    center: [47.05, 15.62],
-    zoom: 12,
-    bounds: [[46.978, 15.507], [47.124, 15.731]],
+    // Der Bezirk umschließt Graz ringförmig, daher liegt die Kartenmitte in Graz
+    center: [47.1, 15.4],
+    zoom: 10,
+    bounds: [[46.876, 15.048], [47.344, 15.731]],
     flaechenName: "Gemeinden",
     laden: () => import("./graz-umgebung").then((m) => m.daten),
     ladenAlle: () => import("./graz-umgebung").then((m) => m.ladenAlle()),

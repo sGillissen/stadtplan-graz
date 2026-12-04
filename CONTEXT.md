@@ -1,6 +1,6 @@
 # Stadtplan Graz — Kontext
 
-Interaktiver Stadtplan mit Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Bezirke/Gemeinden). Wählbare Gebiete: Graz, Graz-Umgebung (Kainbach, Laßnitzhöhe, Nestelbach, St. Marein), Bezirk Leibnitz (29 Gemeinden).
+Interaktiver Stadtplan mit Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Bezirke/Gemeinden). Wählbare Gebiete: Graz, Graz-Umgebung (ganzer Bezirk, 36 Gemeinden), Bezirk Leibnitz (29 Gemeinden).
 
 ## Steckbrief
 

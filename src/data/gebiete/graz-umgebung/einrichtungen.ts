@@ -1,52 +1,163 @@
-// Einrichtungen in Graz-Umgebung (Kainbach, Laßnitzhöhe, Nestelbach, St. Marein) – von Hand gepflegt.
+// Einrichtungen im Bezirk Graz-Umgebung (36 Gemeinden) – nach der Erzeugung von Hand zu pflegen.
 //
 // Geprüft am 04.12.2026 gegen:
-//   Schulen:  Schulverzeichnis des Bundes (schulen-online.at), Suche nach PLZ 8301/8302/8323 und Ort
-//   Pflege:   Land Steiermark, Liste „Standorte Pflegewohnheime“ (Stand 11.06.2025)
-//   Spitäler: Sozialministerium, Krankenanstalten-Verzeichnis (Stand 18.09.2026)
-// Koordinaten: OpenStreetMap bzw. Nominatim (Adresse geokodiert).
+//   Schulen:  Schulverzeichnis des Bundes (schulen-online.at), Bezirk Graz-Umgebung – 78 Schulstandorte
+//             (ohne die Pflichtschulcluster Hausmannstätten und Deutschfeistritz, die keine eigenen Schulen sind)
+//   Pflege:   Land Steiermark, „Standorte Pflegewohnheime“ (Stand 11.06.2025) – 32 Heime (blau)
+//             Land Steiermark, „Betreutes Wohnen – Standorte“ (Stand September 2026) – 16 Standorte (grün)
+//   Spitäler: Sozialministerium, Krankenanstalten-Verzeichnis (Stand 18.09.2026) – 7 Häuser
+// Koordinaten: Nominatim (Adresse geokodiert), vereinzelt OpenStreetMap-Objekt. „(Lage ungefähr)“ im Popup =
+// nur die Straße gefunden, nicht das Haus. Liegen zwei Einrichtungen im selben Haus, ist der zweite Pin ~15 m nach Osten gerückt.
 //
 // Bewusst NICHT aufgenommen:
-//   - „Sanatorium“ und „Luisenheim“ (OSM): keine eigenen Krankenanstalten (Sanatorium = heutige Privatklinik, Luisenheim = Pension)
-//   - Schwarzl Klinik, Hauptstraße 140, Laßnitzhöhe: nicht im Krankenanstalten-Verzeichnis, Status ungeklärt
+//   - LKH Graz II, Standort Hörgas: im Verzeichnis ohne Betten (heute Facharztzentrum)
+//   - Schwarzl Klinik, Hauptstraße 140, Laßnitzhöhe: nicht im Krankenanstalten-Verzeichnis
 //   - ORG Laßnitzhöhe: im Gebäude der Mittelschule, kein eigener Eintrag im Schulverzeichnis
-//   - Waldorfschule Karl Schubert, Riesstraße 351: liegt knapp außerhalb der Gemeindegrenze (Graz)
-//   - alpha nova Wohnhaus Nestelbach: Behinderteneinrichtung, kein Pflegeheim
-//   - Laßnitzhöhe hat keine eigene Volksschule (Kinder gehen nach Hönigtal, Nestelbach, Pachern)
+//   - „Sanatorium“ und „Luisenheim“ in Laßnitzhöhe (OSM): keine eigenen Krankenanstalten
+//   - Einrichtungen für Menschen mit Behinderung (alpha nova u. a.) – keine Pflegeheime
+//   - Lebenswelten Kainbach als Spital: steht unter Pflege (dasselbe Haus, amtlich auch Pflegeanstalt)
+// Im Bezirk gibt es laut Schulverzeichnis keine Sonderschule; Laßnitzhöhe hat keine eigene Volksschule.
+// Farben der Schulen wie in Graz; zusätzlich Polytechnische Schule (dunkles Cyan) und Privatschule (grau).
 import type { Poi } from "../typen";
 
-// Farben wie in Graz: Volksschule amber, Mittelschule cyan
-const VS = "#f59e0b";
-const MS = "#06b6d4";
-
 export const schulen: Poi[] = [
-  { lat: 47.091072, lng: 15.56204, name: "Volksschule Hönigtal", details: "Schulstraße 19, Hönigtal, 8301 Kainbach bei Graz\n📞 03133/2336\n🎓 Volksschule", color: VS },
-  { lat: 47.05878, lng: 15.610228, name: "Volksschule Nestelbach", details: "Schulstraße 4, 8302 Nestelbach bei Graz\n📞 03133/2488\n🎓 Volksschule", color: VS },
-  { lat: 47.018872, lng: 15.688488, name: "Volksschule St. Marein bei Graz", details: "Markt 15, 8323 St. Marein bei Graz\n📞 03119/2286\n🎓 Volksschule", color: VS },
-  { lat: 47.018744, lng: 15.63592, name: "Volksschule Krumegg", details: "Krumegg 11, 8323 St. Marein bei Graz\n📞 0664/88259688\n🎓 Volksschule", color: VS },
-  { lat: 47.075786, lng: 15.589855, name: "Mittelschule Laßnitzhöhe", details: "Hauptstraße 75, 8301 Laßnitzhöhe\n📞 03133/2343\n🎓 Mittelschule", color: MS },
-  { lat: 47.019057, lng: 15.688336, name: "Mittelschule St. Marein bei Graz", details: "Markt 15, 8323 St. Marein bei Graz\n📞 0664/5319124\n🎓 Mittelschule", color: MS },
+  { lat: 47.195364, lng: 15.337655, name: "Mittelschule Deutschfeistritz (Peter-Tunner-Schule)", details: "Schulgasse 1, 8121 Deutschfeistritz\n📞 03127/41211-20\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.13508, lng: 15.284368, name: "BG Rein", details: "Rein 1, 8103 Gratwein-Straßengel\n📞 05/0248025\n🎓 Gymnasium/AHS", color: "#2563eb" },
+  { lat: 47.195854, lng: 15.33837, name: "Volksschule Deutschfeistritz", details: "Schulgasse 3, 8121 Deutschfeistritz\n📞 03127/41211-12\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.121434, lng: 15.599204, name: "Mittelschule Eggersdorf bei Graz", details: "Schulgasse 3, 8063 Eggersdorf bei Graz\n📞 03117/2265-30\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.195865, lng: 15.337631, name: "Polytechnische Schule Deutschfeistritz", details: "Schulgasse 5, 8121 Deutschfeistritz\n📞 03127/41234\n🎓 Polytechnische Schule", color: "#0e7490" },
+  { lat: 47.011856, lng: 15.405406, name: "De La Tour Oberstufenrealgymnasium Seiersberg", details: "Haushamer Straße 9, 8054 Seiersberg-Pirka\n📞 0316/252487-10\n🎓 Gymnasium/AHS", color: "#2563eb" },
+  { lat: 46.947276, lng: 15.3791, name: "Volksschule Dobl", details: "Dobl, Schulweg 2, 8143 Dobl-Zwaring\n📞 0699/15211160\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.01145, lng: 15.445147, name: "Mittelschule Feldkirchen bei Graz", details: "Triester Straße 53, 8073 Feldkirchen bei Graz\n📞 0316/292362\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.121434, lng: 15.599404, name: "Polytechnische Schule Eggersdorf bei Graz", details: "Schulgasse 3, 8063 Eggersdorf bei Graz\n📞 03117/2265-40\n🎓 Polytechnische Schule", color: "#0e7490" },
+  { lat: 47.12218, lng: 15.599725, name: "Volksschule Eggersdorf bei Graz", details: "Kirchplatz 3, 8063 Eggersdorf bei Graz\n📞 03117/2221-20\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.269006, lng: 15.319715, name: "Mittelschule Frohnleiten", details: "Schulweg 3, 8130 Frohnleiten\n📞 03126/2462\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.133744, lng: 15.345954, name: "Polytechnische Schule Gratkorn", details: "Schulgasse 8, 8101 Gratkorn\n📞 0664/8556717\n🎓 Polytechnische Schule", color: "#0e7490" },
+  { lat: 47.137754, lng: 15.287011, name: "Volksschule Eisbach-Rein", details: "Hörgas 131, 8103 Gratwein-Straßengel\n📞 03124/51734\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.134141, lng: 15.345838, name: "Mittelschule Gratkorn", details: "Schulgasse 6, 8101 Gratkorn\n📞 0664/8556717\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 46.994217, lng: 15.454206, name: "Volksschule Feldkirchen bei Graz", details: "Triesterstraße 51 A, 8073 Feldkirchen bei Graz\n📞 0316/291440\n🎓 Volksschule\n(Lage ungefähr)", color: "#f59e0b" },
+  { lat: 46.972455, lng: 15.502826, name: "Volksschule Fernitz (Marianne-Graf-Volksschule)", details: "Fernitz, Sportplatzstraße 27, 8072 Fernitz-Mellach\n📞 03135/52480\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.991103, lng: 15.515676, name: "Mittelschule Hausmannstätten", details: "Hauptstraße 50, 8071 Hausmannstätten\n📞 03135/4625321\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.036774, lng: 15.302772, name: "Mittelschule Hitzendorf (mit Polytechnischer Schule)", details: "Hitzendorf 120, 8151 Hitzendorf\n📞 03137/2335-710\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.269106, lng: 15.320606, name: "Volksschule Frohnleiten", details: "Schulweg 1, 8130 Frohnleiten\n📞 03126/2444\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.961575, lng: 15.477917, name: "Mittelschule Kalsdorf bei Graz (Dr. Adolf Schärf)", details: "Fritz Matzner Weg 5, 8401 Kalsdorf bei Graz\n📞 03135/525501\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.075828, lng: 15.589866, name: "Mittelschule Laßnitzhöhe", details: "Hauptstraße 75, 8301 Laßnitzhöhe\n📞 03133/2343\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 46.961575, lng: 15.478117, name: "Polytechnische Schule Kalsdorf bei Graz", details: "Fritz Matzner Weg 5, 8401 Kalsdorf bei Graz\n📞 03135/52970\n🎓 Polytechnische Schule", color: "#0e7490" },
+  { lat: 47.018872, lng: 15.688488, name: "Mittelschule St. Marein bei Graz (mit Polytechnischer Schule)", details: "Markt 15, 8323 Sankt Marein bei Graz\n📞 03119/5110\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.002648, lng: 15.483411, name: "Volksschule Gössendorf", details: "Schulstraße 3, 8077 Gössendorf\n📞 0316/401360\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.220401, lng: 15.405122, name: "Mittelschule Semriach", details: "Schulstraße 25, 8102 Semriach\n📞 0664/88694640\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.135191, lng: 15.344999, name: "Volksschule Gratkorn", details: "Dr.-Karl-Renner-Straße 18, 8101 Gratkorn\n📞 0664/9615215\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.970548, lng: 15.399715, name: "Mittelschule Premstätten", details: "Schulstraße 6, 8141 Premstätten\n📞 03136/52534\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 46.947521, lng: 15.376917, name: "Private Mittelschule Schloss Dobl", details: "Dobl, Oberberg 3 - 5, 8143 Dobl-Zwaring\n📞 0699/15261000\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.131704, lng: 15.31792, name: "Volksschule Gratwein", details: "Gratwein, Schulgasse 11, 8112 Gratwein-Straßengel\n📞 03124/51838\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.131566, lng: 15.317699, name: "Mittelschule und Musikmittelschule Gratwein", details: "Schulgasse 10, 8112 Gratwein-Straßengel\n📞 03124/51465-602\n🎓 Mittelschule", color: "#06b6d4" },
+  { lat: 47.011856, lng: 15.405606, name: "de-La-Tour-Schule Seiersberg – Sekundaria", details: "Haushamer Straße 9, 8054 Seiersberg-Pirka\n📞 0316/252487-10\n🎓 Privatschule (Statutschule)", color: "#6b7280" },
+  { lat: 47.178948, lng: 15.573704, name: "Volksschule Gschwendt (Kumberg)", details: "Gschwendterstraße 73, 8062 Kumberg\n📞 03132/2281\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.990403, lng: 15.515346, name: "Volksschule Hausmannstätten", details: "Hauptstraße 50a, 8071 Hausmannstätten\n📞 03135/46253-10\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.036321, lng: 15.302492, name: "Volksschule Hitzendorf", details: "Hitzendorf 4, 8151 Hitzendorf\n📞 03137/2335-720\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.114513, lng: 15.335966, name: "Volksschule Judendorf-Straßengel", details: "Schulstraße 3, 8111 Gratwein-Straßengel\n📞 03124/51176\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.090986, lng: 15.562031, name: "Volksschule Hönigtal", details: "Hönigtal, Schulstraße 19, 8301 Kainbach bei Graz\n📞 03133/2336\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.142611, lng: 15.437403, name: "Volksschule Kalkleiten", details: "Kalkleitenstraße 13, 8045 Graz-Andritz\n📞 0316/692953\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.960584, lng: 15.476642, name: "Volksschule Kalsdorf bei Graz", details: "Johann-Pauker-Gasse 7, 8401 Kalsdorf bei Graz\n📞 03135/52415\n🎓 Volksschule\n(Lage ungefähr)", color: "#f59e0b" },
+  { lat: 47.00929, lng: 15.624854, name: "Volksschule Krumegg", details: "Krumegg 11, 8323 Sankt Marein bei Graz\n📞 0664/88259688\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.157673, lng: 15.538275, name: "Volksschule Kumberg", details: "Hauptstraße 23, 8062 Kumberg\n📞 0664/73565956\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.974411, lng: 15.336555, name: "Volksschule Lieboch", details: "Hitzendorferstraße 2, 8501 Lieboch\n📞 03136/6273228\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.92965, lng: 15.510558, name: "Volksschule Mellach", details: "Dillachstraße 18, 8072 Fernitz-Mellach\n📞 03135/82442\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.05876, lng: 15.610258, name: "Volksschule Nestelbach bei Graz", details: "Schulstraße 4, 8302 Nestelbach bei Graz\n📞 03133/2488\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.142593, lng: 15.497314, name: "Volksschule Weinitzen-Niederschöckl", details: "Niederschöcklstraße 44a, 8044 Weinitzen\n📞 0664/4506428\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.045631, lng: 15.520362, name: "Volksschule Pachern (Hart bei Graz)", details: "Pachern Hauptstraße 97, 8075 Hart bei Graz\n📞 0316/491160\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.208186, lng: 15.344408, name: "Volksschule Peggau", details: "Brucker Straße 8, 8120 Peggau\n📞 0664/88232310\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.910705, lng: 15.410643, name: "Volksschule Zwaring", details: "Zwaring 86, 8142 Dobl-Zwaring\n📞 0699/15211163\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.068244, lng: 15.255809, name: "Volksschule St. Bartholomä", details: "Sankt Bartholomä 60, 8113 Sankt Bartholomä\n📞 0664/88209207\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.018872, lng: 15.688688, name: "Volksschule St. Marein bei Graz", details: "Markt 15, 8323 Sankt Marein bei Graz\n📞 03119/2286\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.087587, lng: 15.280413, name: "Volksschule St. Oswald bei Plankenwarth", details: "Sankt Oswald 71, 8113 Sankt Oswald bei Plankenwarth\n📞 03123/2321\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.181184, lng: 15.489477, name: "Volksschule St. Radegund bei Graz", details: "Hauptstraße 6 (derzeit Ausweichquartier), 8061 Sankt Radegund bei Graz\n📞 03132/2264\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.228331, lng: 15.228978, name: "Werkmeisterschule für Bauwesen – Bauakademie Steiermark (Übelbach)", details: "Gleinalmstraße 73, 8124 Übelbach\n📞 03125/2181\n🎓 BHS/Berufsschule", color: "#059669" },
+  { lat: 47.109052, lng: 15.264692, name: "Volksschule Schirning", details: "Schirning 84, 8112 Gratwein-Straßengel\n📞 03123/2210\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.217654, lng: 15.40114, name: "Volksschule Semriach", details: "Kirchengasse 5, 8102 Semriach\n📞 0664/88694645\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.14389, lng: 15.418419, name: "Volksschule Stattegg", details: "Schulweg 1, 8046 Stattegg\n📞 0316/6937-26\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.10274, lng: 15.21618, name: "Volksschule Stiwoll", details: "Stiwoll 148, 8113 Stiwoll\n📞 03142/8051\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.076273, lng: 15.361822, name: "Arnold Schwarzenegger Volksschule Thal", details: "Am Kirchberg 1, 8051 Thal\n📞 0316/586256\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.983952, lng: 15.362834, name: "Volksschule Tobelbad", details: "Tobelbad, Badstraße 3, 8144 Haselsdorf-Tobelbad\n📞 03136/52218\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.036321, lng: 15.302692, name: "Musikschule Weststeiermark (Hitzendorf)", details: "Hitzendorf 4, 8151 Hitzendorf\n📞 0664/3005401\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 47.225366, lng: 15.237759, name: "Volksschule Übelbach", details: "Gleinalmstraße 120, 8124 Übelbach\n📞 0664/8570294\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.268746, lng: 15.320039, name: "Musikschule Frohnleiten", details: "Schulweg 3b, 8130 Frohnleiten\n📞 03126/2571\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 46.970548, lng: 15.399915, name: "Volksschule Premstätten", details: "Schulstraße 6, 8141 Premstätten\n📞 03136/52137\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.134545, lng: 15.345131, name: "Musikschule Gratkorn", details: "Schulgasse 6a, 8101 Gratkorn\n📞 0664/9628619\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 47.018709, lng: 15.5622, name: "Volksschule Vasoldsberg (Jenaplan-Volksschule)", details: "Gemeindestraße 26, 8076 Vasoldsberg\n📞 03135/47460\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.96221, lng: 15.481097, name: "Musikschule Kalsdorf", details: "St.-Anna-Park 1, 8401 Kalsdorf bei Graz\n📞 0664/8410339\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 47.222913, lng: 15.288894, name: "Volksschule Waldstein", details: "Übelbacherstraße 186, 8122 Deutschfeistritz\n📞 03127/41211-70\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.973455, lng: 15.336235, name: "Musikschule Lieboch", details: "Marktplatz 2, 8501 Lieboch\n📞 0676/3556909\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 46.922011, lng: 15.482891, name: "Volksschule Werndorf", details: "Erzherzog-Johann-Straße 5, 8402 Werndorf\n📞 03135/54436\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.924453, lng: 15.44844, name: "Volksschule Wundschuh", details: "Kalvarienbergstraße 7, 8142 Wundschuh\n📞 03135/52178\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.972455, lng: 15.503026, name: "Musikschule Fernitz-Mellach", details: "Fernitz, Sportplatzstraße 27, 8072 Fernitz-Mellach\n📞 05/03465-320\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 47.011679, lng: 15.404488, name: "Volksschule Seiersberg", details: "Haushamer Straße 5, 8054 Seiersberg-Pirka\n📞 0316/281544-80\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 47.121434, lng: 15.599604, name: "Musikschule Eggersdorf", details: "Schulgasse 3, 8063 Eggersdorf bei Graz\n📞 0676/4801556\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 47.031423, lng: 15.498142, name: "Volksschule Raaba", details: "Franz-Schedlbauer-Weg 39, 8074 Raaba-Grambach\n📞 0316 401136-200\n🎓 Volksschule", color: "#f59e0b" },
+  { lat: 46.970548, lng: 15.400115, name: "Musikschule Premstätten", details: "Schulstraße 6, 8141 Premstätten\n📞 0676/5240581\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 47.014839, lng: 15.556202, name: "Musikschule Vasoldsberg", details: "Hauptplatz 3, 8076 Vasoldsberg\n📞 0664/78053599\n🎓 Musikschule", color: "#ec4899" },
+  { lat: 46.998565, lng: 15.394525, name: "Volksschule Pirka", details: "Schulgasse 20, 8054 Seiersberg-Pirka\n📞 0316/28 65 111\n🎓 Volksschule\n(Lage ungefähr)", color: "#f59e0b" },
+  { lat: 47.018709, lng: 15.5624, name: "Hügellandschule Vasoldsberg (evangelische Privatschule)", details: "Gemeindestraße 26, 8076 Vasoldsberg\n📞 03135/99242\n🎓 Privatschule (Statutschule)", color: "#6b7280" },
+  { lat: 46.947521, lng: 15.377117, name: "Private Volksschule Schloss Dobl", details: "Dobl, Oberberg 5, 8143 Dobl-Zwaring\n📞 0699/15261021\n🎓 Volksschule", color: "#f59e0b" },
 ];
-
-// Farben: Pflegeheim blau (wie „privat“ in Graz), Betreutes Wohnen grün
-const PFLEGE = "#2563eb";
-const BETREUT = "#16a34a";
 
 export const seniorenheime: Poi[] = [
-  { lat: 47.075187, lng: 15.586176, name: "Seniorenzentrum Laßnitzhöhe", details: "Hauptstraße 50, 8301 Laßnitzhöhe\n📞 03133/2242\n🏠 Pflegeheim (Volkshilfe Steiermark)", color: PFLEGE },
-  { lat: 47.075776, lng: 15.583798, name: "Seniorenresidenz Laßnitzhöhe", details: "Schulzweg 6, 8301 Laßnitzhöhe\n📞 03133/21019\n🏠 Pflegeheim (Anima)", color: PFLEGE },
-  { lat: 47.060259, lng: 15.607942, name: "Pflegehaus Nestelbach", details: "Dorfplatz 20, 8302 Nestelbach bei Graz\n📞 03133/32590\n🏠 Pflegeheim", color: PFLEGE },
-  {
-    lat: 47.091679,
-    lng: 15.527996,
-    name: "Lebenswelten der Barmherzigen Brüder – Kainbach",
-    details: "Johannes von Gott-Straße 12, 8047 Kainbach bei Graz\n📞 0316/301081\n🏥 Pflegeanstalt für chronisch Kranke; vor allem für Menschen mit Behinderung oder psychischer Erkrankung",
-    color: PFLEGE,
-  },
-  { lat: 47.014239, lng: 15.689649, name: "Betreutes Wohnen St. Marein bei Graz", details: "Markt 180, 8323 St. Marein bei Graz\n📞 0664/807853018\n🏠 Betreutes Wohnen für Senioren (Hilfswerk Steiermark), kein Pflegeheim", color: BETREUT },
+  { lat: 47.006107, lng: 15.447512, name: "adcura Seniorenwohnhaus Feldkirchen", details: "Triester Straße 101, 8073 Feldkirchen bei Graz\n📞 0316/242035\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.000176, lng: 15.493456, name: "adcura Seniorenwohnhaus Gössendorf - Haus 1", details: "Eschenweg 1, 8077 Gössendorf\n📞 03135/49122\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.000511, lng: 15.494278, name: "adcura Seniorenwohnhaus Gössendorf - Haus 2", details: "Eschenweg 7, 8077 Gössendorf\n📞 03135/49122\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.113851, lng: 15.341316, name: "adcura Judendorf-Straßengel Seniorenwohnen", details: "Grazer Straße 10a, 8111 Judendorf-Straßengel\n📞 03124/52130\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.075776, lng: 15.583798, name: "Seniorenresidenz Laßnitzhöhe", details: "Schulzweg 6, 8301 Laßnitzhöhe\n📞 +43 (0) 3133 21019\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 46.971761, lng: 15.360066, name: "Seniorenresidenz Waldhof", details: "Packer Straße 12, 8501 Lieboch\n📞 03136/63660\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.1252, lng: 15.601516, name: "Pflegewohnhaus Eggersdorf", details: "Rabnitzstraße 19, 8063 Eggersdorf bei Graz\n📞 03117/25085\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.034578, lng: 15.302876, name: "Pflegewohnhaus Hitzendorf", details: "Hitzendorf 282, 8151 Hitzendorf\n📞 03137/31060\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 46.974295, lng: 15.502567, name: "Pflegewohnhaus Fernitz", details: "Fürstner Straße 2, 8072 Fernitz\n📞 03135 509 69\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.127467, lng: 15.50491, name: "Haus Weinitzen", details: "Haideggerweg 33, 8044 Graz-Mariatrost\n📞 +433163911779046\n🏠 Pflegeheim\n(Lage ungefähr)", color: "#2563eb" },
+  { lat: 47.057434, lng: 15.535403, name: "Gepflegt Wohnen Hart bei Graz", details: "Pachern-Hauptstraße 152d, 8075 Hart bei Graz\n📞 0316/492820\n🏠 Pflegeheim\n(Lage ungefähr)", color: "#2563eb" },
+  { lat: 47.081067, lng: 15.351816, name: "Gepflegt Wohnen Thal", details: "Kötschbergstraße 31, 8051 Graz-Gösting\n📞 +43316574605\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.222721, lng: 15.240501, name: "Gepflegt Wohnen Übelbach", details: "Hammerherrnstraße 298, 8124 Übelbach\n📞 0043 3125 27013-0\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.088296, lng: 15.273824, name: "Gesundheits- und Pflegezentrum St. Oswald", details: "St. Oswald 222, 8113 St. Oswald bei Plankenwarth\n📞 +43 3123 20046\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.007749, lng: 15.389655, name: "Pflegepension Koprivnik", details: "Berghofstraße 5, 8054 Graz-Straßgang\n📞 0316/282792\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.131948, lng: 15.286523, name: "St. Josefsheim", details: "Selenz 10, 8103 Rein\n📞 03124/51867\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.00562, lng: 15.332309, name: "Betreuungs- und Pflegeheim Lasata", details: "Attendorf 118, 8151 Hitzendorf\n📞 03137/61922\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.091679, lng: 15.527996, name: "Lebenswelten der Barmherzigen Brüder - Kainbach", details: "Johannes von Gott-Straße 12, 8047 Kainbach bei Graz\n📞 0316/301081/617\n🏥 Pflegeanstalt für chronisch Kranke; vor allem für Menschen mit Behinderung oder psychischer Erkrankung", color: "#2563eb" },
+  { lat: 47.113916, lng: 15.342281, name: "Parkresidenz Straßengel bei Graz", details: "Grazer Straße 12, 8111 Judendorf-Straßengel\n📞 03124/500\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.000882, lng: 15.391134, name: "Kirschenhof", details: "Rauscherstraße 7c, 8054 Graz-Straßgang\n📞 0316/282672\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.060259, lng: 15.607942, name: "Pflegeheim Nestelbach (Pflegehaus Nestelbach)", details: "Dorfplatz 20, 8302 Nestelbach bei Graz\n📞 03133/32590\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.123656, lng: 15.603148, name: "Pflegeheim Neubauer", details: "Trattengasse 10, 8063 Eggersdorf bei Graz\n📞 03117/30055\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.135824, lng: 15.349769, name: "SeneCura Sozialzentrum Gratkorn", details: "Dr. Karl Renner-Straße 47a, 8101 Gratkorn\n📞 03124/22780\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 46.972161, lng: 15.405821, name: "SeneCura Sozialzentrum Unterpremstätten", details: "Hauptstraße 139, 8141 Unterpremstätten\n📞 03136/52983\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.056765, lng: 15.602337, name: "SeneCura Sozialzentrum Vasoldsberg", details: "Vasoldsberg 76, 8076 Vasoldsberg\n📞 0313547273\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 46.94693, lng: 15.381482, name: "SeneCura Pflegezentrum Dobl", details: "Schulweg 6, 8143 Dobl\n📞 +43 3136 909 13 0\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.21545, lng: 15.418706, name: "Eschenhof", details: "Unterer Windhof 20, 8102 Semriach\n📞 03127/88677\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 46.950019, lng: 15.482244, name: "Senioren-Zentrum Kalsdorf", details: "Hauptstraße 244, 8401 Kalsdorf bei Graz\n📞 03135/57009\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 46.960443, lng: 15.398592, name: "Senioren-Zentrum Unterpremstätten", details: "Fabriksstraße 20, 8141 Unterpremstätten\n📞 +43 3136 55540\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.201354, lng: 15.349345, name: "Pflegeheim Ulmenhof", details: "Ulmenweg 2, 8120 Peggau\n📞 03127/41805\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.266045, lng: 15.309165, name: "Seniorenzentrum Frohnleiten", details: "Adriach 76, 8130 Frohnleiten\n📞 +43 (3126) 232684000\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.075187, lng: 15.586176, name: "Seniorenzentrum Laßnitzhöhe", details: "Hauptstraße 50, 8301 Laßnitzhöhe\n📞 +43 (3133) 22 42\n🏠 Pflegeheim", color: "#2563eb" },
+  { lat: 47.026155, lng: 15.495041, name: "Betreutes Wohnen Raaba-Grambach, Johann-Puch-Weg 2", details: "Johann-Puch-Weg 2, 8074 Raaba-Grambach\n📞 +43 (316) 401136\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 46.99879, lng: 15.451211, name: "Betreutes Wohnen Feldkirchen bei Graz, Triester Straße 174", details: "Triester Straße 174, 8073 Feldkirchen bei Graz\n📞 +43 (316) 291135\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.014317, lng: 15.414313, name: "Betreutes Wohnen Seiersberg-Pirka, Sandgrubenweg 15", details: "Sandgrubenweg 15, 8054 Seiersberg-Pirka\n📞 +43 (316) 282111\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 46.947577, lng: 15.375816, name: "Betreutes Wohnen Dobl-Zwaring, Unterberg 35", details: "Unterberg 35, 8143 Dobl-Zwaring\n📞 +43 (3136) 52111\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.1252, lng: 15.601716, name: "Betreutes Wohnen Eggersdorf, Rabnitzstraße 19", details: "Rabnitzstraße 19, 8063 Eggersdorf bei Graz\n📞 +43 (3117) 2221\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 46.971673, lng: 15.405961, name: "Betreutes Wohnen Premstätten, Sportplatzgasse 9", details: "Sportplatzgasse 9, 8141 Premstätten\n📞 +43 (3136) 52405\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 46.971757, lng: 15.406351, name: "Betreutes Wohnen Premstätten, Sportplatzgasse 7", details: "Sportplatzgasse 7, 8141 Premstätten\n📞 +43 (3136) 52405\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.128583, lng: 15.317552, name: "Betreutes Wohnen Gratwein-Straßengel, Hauptplatz 12", details: "Hauptplatz 12, 8112 Gratwein-Straßengel\n📞 +43 (3124) 51435\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.11345, lng: 15.341753, name: "Betreutes Wohnen Gratwein-Straßengel, Grazer Straße 10 b", details: "Grazer Straße 10 b, 8111 Gratwein-Straßengel\n📞 +43 (3124) 51435\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.115267, lng: 15.348548, name: "Betreutes Wohnen Gratwein-Straßengel, Grazer Straße 60", details: "Grazer Straße 60, 8111 Gratwein-Straßengel\n📞 +43 (3124) 51435\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.137879, lng: 15.420144, name: "Betreutes Wohnen Stattegg, Dorfplatz 6", details: "Dorfplatz 6, 8046 Stattegg\n📞 +43 (316) 691136\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 46.975929, lng: 15.336433, name: "Betreutes Wohnen Lieboch, Pfarrgasse 18 b", details: "Pfarrgasse 18 b, 8501 Lieboch\n📞 +43 (316) 61400\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.160153, lng: 15.535584, name: "Betreutes Wohnen Kumberg, Am Platz 10", details: "Am Platz 10, 8062 Kumberg\n📞 +43 (3132) 2203\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.082396, lng: 15.579271, name: "Betreutes Wohnen Laßnitzhöhe, Hauptstraße 6 a", details: "Hauptstraße 6 a, 8301 Laßnitzhöhe\n📞 +43 (3133) 2237\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.182129, lng: 15.487241, name: "Betreutes Wohnen St. Radegund bei Graz, Kurweg 5 und 7", details: "Kurweg 5 und 7, 8061 St. Radegund bei Graz\n📞 +43 (3132) 2301\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
+  { lat: 47.014239, lng: 15.689649, name: "Betreutes Wohnen St. Marein bei Graz, Markt 180", details: "Markt 180, 8323 St. Marein bei Graz\n📞 +43 (3119) 2227\n🏠 Betreutes Wohnen für Senioren, kein Pflegeheim", color: "#16a34a" },
 ];
 
-// Farbe wie „Privatklinik“ in Graz
 export const spitaeler: Poi[] = [
-  { lat: 47.075748, lng: 15.57799, name: "Privatklinik Laßnitzhöhe", details: "Miglitzpromenade 18, 8301 Laßnitzhöhe\n📞 03133/2274\n🏥 Privatklinik (Rehabilitation und Akutversorgung)", color: "#9333ea" },
+  { lat: 47.181721, lng: 15.483227, name: "Rehabilitationszentrum St. Radegund", details: "Quellenstraße 1, 8061 St. Radegund bei Graz\n📞 03132 2351\n🏥 Reha-Klinik (Herz-Kreislauf)", color: "#9333ea" },
+  { lat: 46.980194, lng: 15.364512, name: "Rehabilitationsklinik Tobelbad", details: "Dr.-Georg-Neubauer-Straße 6, 8144 Tobelbad\n📞 03136 525 71 0\n🏥 Reha-Klinik (AUVA)", color: "#9333ea" },
+  { lat: 47.180626, lng: 15.499143, name: "Privatklinik St. Radegund", details: "Diepoldsbergerstraße 38-40, 8061 St. Radegund bei Graz\n📞 03132 53553\n🏥 Privatklinik (Rehabilitation, psychische Erkrankungen)", color: "#9333ea" },
+  { lat: 47.075748, lng: 15.57799, name: "Privatklinik Laßnitzhöhe", details: "Miglitzpromenade 18, 8301 Laßnitzhöhe\n📞 03133 2274\n🏥 Privatklinik (Rehabilitation und Akutversorgung)", color: "#9333ea" },
+  { lat: 47.270655, lng: 15.32573, name: "Theresienhof Frohnleiten", details: "Hauptplatz 3-5, 8130 Frohnleiten\n📞 03126 4700\n🏥 Reha-Klinik (Orthopädie)", color: "#9333ea" },
+  { lat: 47.114899, lng: 15.340144, name: "Klinik Judendorf-Straßengel", details: "Grazer Straße 15, 8111 Judendorf-Straßengel\n📞 03124 90520\n🏥 Reha-Klinik (Neurologie, Kinder, Orthopädie, Onkologie)", color: "#9333ea" },
+  { lat: 47.153381, lng: 15.295078, name: "LKH Graz II, Standort Enzenbach", details: "Hörgas 30, 8112 Gratwein\n📞 0316 5466 0\n🏥 Öffentlich (KAGes), Akutversorgung", color: "#dc2626" },
 ];

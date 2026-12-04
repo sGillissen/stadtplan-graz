@@ -8,7 +8,7 @@
 
 ## Aktueller Stand
 
-Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: Kainbach, Laßnitzhöhe, Nestelbach, St. Marein, **Bezirk Leibnitz**: 29 Gemeinden), Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Bezirke bzw. Gemeinden). Startseite zeigt direkt die Kartenansicht.
+Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: ganzer Bezirk, 36 Gemeinden, **Bezirk Leibnitz**: 29 Gemeinden), Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Bezirke bzw. Gemeinden). Startseite zeigt direkt die Kartenansicht.
 
 **Architektur:** Vite + React + TypeScript + Tailwind (SPA), Leaflet für die Karte (OpenStreetMap-Tiles), Supabase als Backend (Auth + DB, aktuell nicht aktiv genutzt).
 
@@ -18,7 +18,8 @@ Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: Kainb
 |---|---|
 | offen | **Leibnitz, Lagen nachschärfen** — 7 Einrichtungen tragen „(Lage ungefähr)“ (VS Empersdorf, VS Laubegg, SeneCura Schwarzau, Gepflegt Wohnen Allerheiligen, Betreutes Wohnen Gralla und Ehrenhausen u. a.): Adresse war nur bis Straße/Ortsteil auffindbar |
 | offen | **Pflegeheimliste des Landes ist vom 11.06.2025** — bei Gelegenheit gegen eine neuere Fassung prüfen (betrifft Graz-Umgebung und Leibnitz) |
-| offen | **Graz-Umgebung, Entscheidungen von Sven:** Schwarzl Klinik (Laßnitzhöhe, nicht im Krankenanstalten-Verzeichnis) aufnehmen? ORG Laßnitzhöhe eigens nennen? Lebenswelten Kainbach unter Seniorenheime belassen? |
+| offen | **Graz-Umgebung, Entscheidungen von Sven:** Schwarzl Klinik (Laßnitzhöhe, nicht im Krankenanstalten-Verzeichnis) aufnehmen? Lebenswelten Kainbach unter Seniorenheime belassen? LKH-Standort Hörgas (im Verzeichnis ohne Betten, heute Facharztzentrum) aufnehmen? |
+| offen | **Graz-Umgebung, Lagen nachschärfen** — 5 Einrichtungen tragen „(Lage ungefähr)“: VS Feldkirchen, VS Kalsdorf, VS Pirka, Haus Weinitzen, Gepflegt Wohnen Hart |
 | niedrig | **Exposé-Überreste** — `CreateExpose.tsx`, `PDFTemplate.tsx` u. a. liegen im Repo, Einbindung ungeprüft |
 | niedrig | **Quiz-Dateien aufräumen** — `Home.tsx`, `QuizLocation.tsx`, `QuizName.tsx`, `Progress.tsx`, `useProgress.ts`, `streets.ts` liegen noch im Repo (tree-shaked) |
 | optional | **Weitere POI-Layer** — Apotheken, Kindergärten etc. leicht ergänzbar dank generischem `poiMarkers`-System |
@@ -33,6 +34,7 @@ Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: Kainb
 - ✅ **Gemeinde in der Liste** (grau am Eintrag) + Gemeinde-Filter neben „Liste filtern…“; gleichnamige Straßen in verschiedenen Gemeinden sind getrennte Einträge mit eigenem Häkchen
 - ✅ **Einrichtungen geprüft** gegen Schulverzeichnis des Bundes, Pflegewohnheim-Liste des Landes und Krankenanstalten-Verzeichnis: 6 Schulen, 5 Pflege/Betreutes Wohnen, 1 Spital. OSM allein war lückenhaft (2 Pflegeheime fehlten, „Sanatorium“ und „Luisenheim“ sind keine eigenen Kliniken)
 - ✅ **Bezirk Leibnitz:** 29 Gemeinden, 3.438 Straßen (210 Haupt, 68 Neben), Gemeindegrenzen. Einrichtungen geprüft gegen dieselben drei amtlichen Quellen plus Landesliste „Betreutes Wohnen“: 72 Schulen, 22 Pflegeheime, 9 Betreutes Wohnen, LKH Wagna. Datenskript kann jetzt ganze Bezirke (eine Zeile mit Bezirks-Relation und Gemeindekennzahl)
+- ✅ **Graz-Umgebung auf den ganzen Bezirk erweitert** (Svens Hinweis: es fehlten Pflegeheime – sie lagen in den 32 nicht erfassten Gemeinden): 36 Gemeinden, 4.709 Straßen, 78 Schulen, 32 Pflegeheime, 16 Betreutes Wohnen, 7 Spitäler/Reha-Kliniken. Schlüssel der ersten vier Gemeinden unverändert, alte Häkchen gültig
 - ✅ **Datenskript im Repo:** `scripts/gebiet-daten.mjs` (Overpass mit Ausweichservern, Zuordnung der Wege zur Gemeinde über die Grenzpolygone)
 
 ### 03.05.2026 — Session 16
