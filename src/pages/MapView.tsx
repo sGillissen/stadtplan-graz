@@ -305,6 +305,8 @@ export default function MapView() {
     if (searchMarker) return [searchMarker.lat, searchMarker.lng];
     return null;
   }, [selected, searchMarker]);
+  // Handy: zugeklappte Liste zeigt bei gewählter Straße Name + „Route“
+  const routeInLeiste = sheetState === "closed" && !!selected && !!routenZiel;
 
   // POI-Marker für Seniorenheime + Spitäler
   const poiMarkers = useMemo(() => {
@@ -413,13 +415,41 @@ export default function MapView() {
             absolute bottom-0 left-0 right-0 border-t shadow-lg rounded-t-2xl
             md:static md:bottom-auto md:left-auto md:right-auto
             md:w-72 md:border-r md:border-t-0 md:shadow-none md:rounded-none md:z-10
-            ${sheetState === "closed" ? "h-12" : sheetState === "peek" ? "h-[260px]" : "h-[75vh]"}
+            ${sheetState === "closed" ? (routeInLeiste ? "h-[calc(4rem+env(safe-area-inset-bottom))]" : "h-12") : sheetState === "peek" ? "h-[260px]" : "h-[75vh]"}
             md:!h-auto`}
         >
+          {/* Zugeklappte Leiste mit gewählter Straße – nur Mobile: Name (öffnet die Liste) + „Route“,
+              damit man für die Route nicht erst die Liste aufklappen muss */}
+          {routeInLeiste && selected && routenZiel && (
+            <div className="md:hidden px-3 pt-1.5 pb-2 border-b">
+              <span className="block w-10 h-1 bg-slate-300 rounded-full mx-auto mb-1.5" />
+              <div className="flex items-center gap-2.5">
+                <button
+                  onClick={cycleSheet}
+                  className="flex-1 min-w-0 text-left active:bg-slate-50 rounded"
+                  aria-label="Liste öffnen"
+                >
+                  <span className="block truncate text-sm font-medium text-slate-800">▲ {selected.name}</span>
+                  {selected.gemeinde && (
+                    <span className="block truncate text-xs text-slate-500 pl-[1.1rem]">{selected.gemeinde}</span>
+                  )}
+                </button>
+                <a
+                  href={googleMapsRoute(routenZiel)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 px-3.5 py-2 rounded-lg bg-blue-600 active:bg-blue-700 text-white text-sm font-medium"
+                  title="Route in Google Maps öffnen (Start: eigener Standort)"
+                >
+                  🧭 Route
+                </a>
+              </div>
+            </div>
+          )}
           {/* Toggle-Griff – nur Mobile */}
           <button
             onClick={cycleSheet}
-            className="md:hidden w-full py-2 flex flex-col items-center justify-center gap-0.5 border-b text-slate-500 active:bg-slate-50"
+            className={`md:hidden w-full py-2 flex-col items-center justify-center gap-0.5 border-b text-slate-500 active:bg-slate-50 ${routeInLeiste ? "hidden" : "flex"}`}
             aria-label="Liste umschalten"
           >
             <span className="block w-10 h-1 bg-slate-300 rounded-full" />
