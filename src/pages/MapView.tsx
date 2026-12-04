@@ -336,7 +336,7 @@ export default function MapView() {
   return (
     <div className="h-screen flex flex-col">
       {/* Header – auf Mobile kompakt (Buttons horizontal scrollbar), auf Desktop volle Breite */}
-      <div className="bg-white border-b px-3 md:px-4 py-2 md:py-3 shrink-0 flex items-center gap-2 md:justify-between relative z-20">
+      <div className="bg-white border-b px-3 md:px-4 py-2 md:py-3 pt-[max(0.5rem,env(safe-area-inset-top))] md:pt-3 shrink-0 flex items-center gap-2 md:justify-between relative z-20">
         <h1 className="text-base md:text-lg font-semibold text-slate-800 shrink-0 hidden sm:block">
           🗺️ Stadtplan
         </h1>
@@ -598,7 +598,7 @@ export default function MapView() {
           </div>
 
           {/* Info – mit Link „Route“ zur gewählten Straße bzw. gefundenen Adresse (keine eigene Zeile) */}
-          <div className="p-3 border-t text-xs text-slate-400 flex items-center justify-between gap-2">
+          <div className="px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] border-t text-xs text-slate-600 flex items-center justify-between gap-2 min-h-[2.75rem]">
             <span className="truncate">
               {selected
                 ? `${selected.name}${selected.gemeinde ? ` (${selected.gemeinde})` : ""} · ${selected.segments.length} Segmente`
@@ -611,7 +611,7 @@ export default function MapView() {
                 href={googleMapsRoute(routenZiel)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 text-blue-600 hover:underline font-medium"
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium"
                 title="Route in Google Maps öffnen (Start: eigener Standort)"
               >
                 🧭 Route

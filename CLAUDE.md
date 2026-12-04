@@ -120,6 +120,11 @@ Die App zeigt wahlweise mehrere Gebiete; Auswahl im Kopf (Dropdown), gemerkt in 
 - **iOS Auto-Zoom verhindern:** Globale CSS-Regel in `index.css` zwingt Inputs auf Mobile auf `font-size: 16px` (sonst zoomt iOS Safari beim Fokus rein).
 - **⚠️ Tailwind position-Konflikt:** `absolute` und `relative` gleichzeitig in className → die Klasse, die in Tailwind's Stylesheet später kommt, gewinnt (= `relative`). Stattdessen sauber: `absolute md:static`.
 
+### iPhone-Sicherheitsabstände (seit 04.12.2026)
+- `index.html`: `viewport-fit=cover` – ohne das liefert `env(safe-area-inset-*)` immer 0. Dazu `theme-color` weiß.
+- Kopfzeile `pt-[max(0.5rem,env(safe-area-inset-top))]`, Fußzeile der Liste `pb-[max(0.5rem,env(safe-area-inset-bottom))]`. Neue Elemente am oberen/unteren Bildschirmrand brauchen denselben Abstand.
+- Im Browser-Pane nicht prüfbar (Abstände dort 0) – nur am echten iPhone.
+
 ### Nominatim API (Geocoding)
 - Freiform-Suche: `q=Suchbegriff Graz` funktioniert besser als strukturierte `street=` Parameter
 - `accept-language=de` als URL-Parameter (nicht als Header, wegen CORS)
