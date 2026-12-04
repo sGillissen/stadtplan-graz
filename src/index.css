@@ -9,6 +9,23 @@ html, body, #root {
   overflow: hidden;
 }
 
+/* iPhone (Symbol am Home-Bildschirm): Seite festnageln. Sonst schiebt die Tastatur die ganze
+   Seite nach oben und die Kopfzeile bleibt danach verschwunden (04.12.2026). */
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  background: #fff;
+}
+
+/* iPhone legt unter der Statusleiste einen Schleier über Home-Bildschirm-Apps.
+   Weißer Streifen über der Kopfzeile, damit der Schleier auf Weiß liegt und die Knöpfe scharf bleiben. */
+@media (display-mode: standalone) and (max-width: 767px) {
+  .kopf-leiste {
+    padding-top: calc(env(safe-area-inset-top) + 2rem) !important;
+  }
+}
+
 /* Leaflet braucht eine feste Höhe auf dem Container */
 .leaflet-container {
   width: 100%;

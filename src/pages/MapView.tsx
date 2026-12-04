@@ -333,10 +333,11 @@ export default function MapView() {
     }));
   }, [showBezirke, bezirke]);
 
+  // h-full statt h-screen: 100vh ist in der iPhone-Home-Bildschirm-App höher als der sichtbare Bereich
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-full flex flex-col">
       {/* Header – auf Mobile kompakt (Buttons horizontal scrollbar), auf Desktop volle Breite */}
-      <div className="bg-white border-b px-3 md:px-4 py-2 md:py-3 pt-[max(0.5rem,env(safe-area-inset-top))] md:pt-3 shrink-0 flex items-center gap-2 md:justify-between relative z-20">
+      <div className="kopf-leiste bg-white border-b px-3 md:px-4 py-2 md:py-3 pt-[max(0.5rem,env(safe-area-inset-top))] md:pt-3 shrink-0 flex items-center gap-2 md:justify-between relative z-20">
         <h1 className="text-base md:text-lg font-semibold text-slate-800 shrink-0 hidden sm:block">
           🗺️ Stadtplan
         </h1>

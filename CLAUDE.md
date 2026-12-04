@@ -123,7 +123,9 @@ Die App zeigt wahlweise mehrere Gebiete; Auswahl im Kopf (Dropdown), gemerkt in 
 ### iPhone-Sicherheitsabstände (seit 04.12.2026)
 - `index.html`: `viewport-fit=cover` – ohne das liefert `env(safe-area-inset-*)` immer 0. Dazu `theme-color` weiß.
 - Kopfzeile `pt-[max(0.5rem,env(safe-area-inset-top))]`, Fußzeile der Liste `pb-[max(0.5rem,env(safe-area-inset-bottom))]`. Neue Elemente am oberen/unteren Bildschirmrand brauchen denselben Abstand.
-- Im Browser-Pane nicht prüfbar (Abstände dort 0) – nur am echten iPhone.
+- Im Browser-Pane nicht prüfbar (Abstände dort 0) – nur am echten iPhone. Der iPhone-Simulator braucht ein volles Xcode (bei Sven nicht installiert).
+- **Seite ist festgenagelt:** `body { position: fixed; inset: 0 }` in `index.css`, äußerer Rahmen `h-full` (nicht `h-screen`: 100vh ist in der Home-Bildschirm-App höher als der sichtbare Bereich), dazu in `main.tsx` Zurückspringen an den Anfang nach `focusout`. Grund: Die Tastatur schob die Seite nach oben, die Kopfzeile blieb verschwunden.
+- **Schleier unter der Statusleiste** kommt vom iPhone (Home-Bildschirm-App), nicht von der Seite. Gegenmittel: `.kopf-leiste` bekommt bei `display-mode: standalone` 2rem zusätzlichen weißen Abstand oben.
 
 ### Nominatim API (Geocoding)
 - Freiform-Suche: `q=Suchbegriff Graz` funktioniert besser als strukturierte `street=` Parameter
