@@ -1,10 +1,14 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import GrazMap from "@/components/GrazMap";
-import { streetRoutes, StreetRoute } from "@/data/streetRoutes";
-import { seniorenheime } from "@/data/seniorenheime";
-import { spitaeler } from "@/data/spitaeler";
-import { bezirke } from "@/data/bezirke";
-import { schulen } from "@/data/schulen";
+import { gebiete, gehoertZuGebiet } from "@/data/gebiete";
+import type { GebietDaten, Strasse } from "@/data/gebiete/typen";
+
+// Früher hieß der Typ StreetRoute und kam aus @/data/streetRoutes (nur Graz).
+type StreetRoute = Strasse;
+
+const GEBIET_STORAGE_KEY = "stadtplan_gebiet";
+// Platzhalter, solange ein Gebiet noch lädt (feste Referenz, damit Listen nicht bei jedem Rendern neu berechnet werden)
+const LEER: GebietDaten = { strassen: [], flaechen: [], seniorenheime: [], spitaeler: [], schulen: [] };
 
 interface NominatimResult {
   place_id: number;
@@ -14,7 +18,30 @@ interface NominatimResult {
 }
 
 export default function MapView() {
+  // Gewähltes Gebiet (Graz, Graz-Umgebung, …) – wird im Browser gemerkt
+  const [gebietId, setGebietId] = useState<string>(() => {
+    try {
+      const id = localStorage.getItem(GEBIET_STORAGE_KEY);
+      return gebiete.some((g) => g.id === id) ? (id as string) : gebiete[0].id;
+    } catch {
+      return gebiete[0].id;
+    }
+  });
+  const gebiet = useMemo(() => gebiete.find((g) => g.id === gebietId) ?? gebiete[0], [gebietId]);
+  const mapView = useMemo(() => ({ center: gebiet.center, zoom: gebiet.zoom }), [gebiet]);
+
+  // Daten des Gebiets (Haupt-/Nebenstraßen, Flächen, Einrichtungen) – werden beim Wählen nachgeladen
+  const [daten, setDaten] = useState<GebietDaten | null>(null);
+  const d = daten ?? LEER;
+  const streetRoutes: StreetRoute[] = d.strassen;
+  const seniorenheime = d.seniorenheime;
+  const spitaeler = d.spitaeler;
+  const schulen = d.schulen;
+  const bezirke = d.flaechen;
+
   const [filter, setFilter] = useState("");
+  // Filter nach Gemeinde (nur bei Gebieten mit mehreren Gemeinden), "" = alle
+  const [gemeindeFilter, setGemeindeFilter] = useState("");
   const [selected, setSelected] = useState<StreetRoute | null>(null);
   const [typeFilter, setTypeFilter] = useState<"hn" | "primary" | "secondary" | "alle">("hn");
 
@@ -41,6 +68,11 @@ export default function MapView() {
     }
   });
   const [hideKnown, setHideKnown] = useState(false);
+  // Anzahl bekannter Straßen im gewählten Gebiet
+  const knownCount = useMemo(
+    () => [...knownStreets].filter((k) => gehoertZuGebiet(k, gebiet.id)).length,
+    [knownStreets, gebiet]
+  );
 
   // Mobile Bottom-Sheet State: zu / peek / voll – Default voll auf Mobile
   const [sheetState, setSheetState] = useState<"closed" | "peek" | "full">(() =>
@@ -93,9 +125,10 @@ export default function MapView() {
     }
     const url =
       `https://nominatim.openstreetmap.org/search?` +
-      `q=${encodeURIComponent(q + " Graz")}` +
+      `q=${encodeURIComponent(gebiet.suchZusatz ? q + " " + gebiet.suchZusatz : q)}` +
       `&format=json&limit=6&countrycodes=at&accept-language=de` +
-      `&viewbox=15.35,47.12,15.55,47.02&bounded=1`;
+      // viewbox = West,Nord,Ost,Süd
+      `&viewbox=${gebiet.bounds[0][1]},${gebiet.bounds[1][0]},${gebiet.bounds[1][1]},${gebiet.bounds[0][0]}&bounded=1`;
     fetch(url)
       .then((r) => r.json())
       .then((data: NominatimResult[]) => {
@@ -106,7 +139,7 @@ export default function MapView() {
         setSearchResults([]);
         setShowDropdown(false);
       });
-  }, []);
+  }, [gebiet]);
 
   const handleSearchInput = (val: string) => {
     setSearchQuery(val);
@@ -137,15 +170,48 @@ export default function MapView() {
     if (allStreets) return; // schon geladen
     setLoadingAll(true);
     try {
-      const mod = await import("@/data/streetRoutesAll");
-      // streetRoutesAll hat ggf. andere Typen → auf StreetRoute casten
-      setAllStreets(mod.streetRoutesAll as unknown as StreetRoute[]);
+      setAllStreets(await gebiet.ladenAlle());
     } catch (e) {
       console.error("Fehler beim Laden aller Straßen:", e);
     } finally {
       setLoadingAll(false);
     }
-  }, [allStreets]);
+  }, [allStreets, gebiet]);
+
+  // Gebiet laden bzw. wechseln: Auswahl, Filter und Suche zurücksetzen, Daten nachladen
+  useEffect(() => {
+    let abgebrochen = false;
+    setDaten(null);
+    setAllStreets(null);
+    setTypeFilter("hn");
+    setGemeindeFilter("");
+    setSelected(null);
+    setSearchMarker(null);
+    setFlyTarget(undefined);
+    setSearchQuery("");
+    setSearchResults([]);
+    setShowDropdown(false);
+    gebiet
+      .laden()
+      .then((d) => {
+        if (!abgebrochen) setDaten(d);
+      })
+      .catch((e) => console.error("Fehler beim Laden des Gebiets:", e));
+    try {
+      localStorage.setItem(GEBIET_STORAGE_KEY, gebiet.id);
+    } catch {
+      // localStorage deaktiviert – stillschweigend ignorieren
+    }
+    return () => {
+      abgebrochen = true;
+    };
+  }, [gebiet]);
+
+  // Gemeinden des Gebiets (leer bei Graz)
+  const gemeinden = useMemo(
+    () => [...new Set(streetRoutes.map((s) => s.gemeinde).filter((g): g is string => !!g))].sort((a, b) => a.localeCompare(b, "de")),
+    [streetRoutes]
+  );
 
   // Gefilterte Straßenliste
   const filtered = useMemo(() => {
@@ -163,14 +229,15 @@ export default function MapView() {
         if (typeFilter === "secondary" && s.type !== "secondary") return false;
         // "hn" = primary + secondary (= nur streetRoutes, kein extra Filter nötig)
         // "alle" = alles aus source
-        if (hideKnown && knownStreets.has(s.name)) return false;
+        if (gemeindeFilter && s.gemeinde !== gemeindeFilter) return false;
+        if (hideKnown && knownStreets.has(s.key)) return false;
         if (filter.trim().length > 0) {
           return s.name.toLowerCase().includes(filter.toLowerCase());
         }
         return true;
       })
-      .sort((a, b) => a.name.localeCompare(b.name, "de"));
-  }, [filter, typeFilter, allStreets, hideKnown, knownStreets]);
+      .sort((a, b) => a.name.localeCompare(b.name, "de") || (a.gemeinde ?? "").localeCompare(b.gemeinde ?? "", "de"));
+  }, [filter, typeFilter, allStreets, hideKnown, knownStreets, streetRoutes, gemeindeFilter]);
 
   // Polylines für die Karte
   const polylines = useMemo(() => {
@@ -179,7 +246,7 @@ export default function MapView() {
       positions: seg as [number, number][],
       color: selected.type === "primary" ? "#e63946" : selected.type === "secondary" ? "#f4a261" : "#8b9dc3",
       weight: 5,
-      label: selected.name,
+      label: selected.gemeinde ? `${selected.name} (${selected.gemeinde})` : selected.name,
     }));
   }, [selected]);
 
@@ -202,62 +269,13 @@ export default function MapView() {
   const poiMarkers = useMemo(() => {
     const markers: Array<{ lat: number; lng: number; name: string; details: string; color: string }> = [];
 
-    if (showSeniorenheime) {
-      for (const h of seniorenheime) {
-        markers.push({
-          lat: h.lat,
-          lng: h.lng,
-          name: h.name,
-          details: `${h.adresse}, ${h.plz} Graz${h.telefon ? `\n📞 ${h.telefon}` : ""}\n${h.kategorie === "ggz" ? "🏥 GGZ (städtisch)" : "🏠 Privat"}`,
-          color: h.kategorie === "ggz" ? "#16a34a" : "#2563eb",
-        });
-      }
-    }
-
-    if (showSpitaeler) {
-      for (const s of spitaeler) {
-        markers.push({
-          lat: s.lat,
-          lng: s.lng,
-          name: s.name,
-          details: `${s.adresse}, ${s.plz} Graz\n${s.kategorie === "oeffentlich" ? "🏥 Öffentlich" : "🏥 Privatklinik"}`,
-          color: s.kategorie === "oeffentlich" ? "#dc2626" : "#9333ea",
-        });
-      }
-    }
-
-    if (showSchulen) {
-      const schulFarben: Record<string, string> = {
-        volksschule: "#f59e0b",   // amber
-        sonderschule: "#8b5cf6",  // violet
-        mittelschule: "#06b6d4",  // cyan
-        gymnasium: "#2563eb",     // blue
-        bhs: "#059669",           // emerald
-        hochschule: "#dc2626",    // red
-        musikschule: "#ec4899",   // pink
-      };
-      const schulLabels: Record<string, string> = {
-        volksschule: "Volksschule",
-        sonderschule: "Sonderschule",
-        mittelschule: "Mittelschule",
-        gymnasium: "Gymnasium/AHS",
-        bhs: "BHS/Berufsschule",
-        hochschule: "Hochschule",
-        musikschule: "Musikschule",
-      };
-      for (const s of schulen) {
-        markers.push({
-          lat: s.lat,
-          lng: s.lng,
-          name: s.name,
-          details: `${s.adresse}, ${s.plz} Graz\n🎓 ${schulLabels[s.kategorie] || s.kategorie}`,
-          color: schulFarben[s.kategorie] || "#6b7280",
-        });
-      }
-    }
+    // Popup-Texte und Farben kommen fertig aus den Gebietsdaten (für Graz: src/data/gebiete/graz.ts)
+    if (showSeniorenheime) markers.push(...seniorenheime);
+    if (showSpitaeler) markers.push(...spitaeler);
+    if (showSchulen) markers.push(...schulen);
 
     return markers;
-  }, [showSeniorenheime, showSpitaeler, showSchulen]);
+  }, [showSeniorenheime, showSpitaeler, showSchulen, seniorenheime, spitaeler, schulen]);
 
   // Bezirks-Polygone mit abwechselnden Farben
   const bezirksPolygons = useMemo(() => {
@@ -270,18 +288,31 @@ export default function MapView() {
       fillColor: palette[i % palette.length],
       fillOpacity: 0.18,
       weight: 2,
-      label: `${b.nr}. ${b.name}`,
+      label: b.label,
     }));
-  }, [showBezirke]);
+  }, [showBezirke, bezirke]);
 
   return (
     <div className="h-screen flex flex-col">
       {/* Header – auf Mobile kompakt (Buttons horizontal scrollbar), auf Desktop volle Breite */}
       <div className="bg-white border-b px-3 md:px-4 py-2 md:py-3 shrink-0 flex items-center gap-2 md:justify-between relative z-20">
         <h1 className="text-base md:text-lg font-semibold text-slate-800 shrink-0 hidden sm:block">
-          🗺️ Stadtplan Graz
+          🗺️ Stadtplan
         </h1>
         <span className="text-lg sm:hidden">🗺️</span>
+        {/* Gebiets-Auswahl */}
+        <select
+          value={gebiet.id}
+          onChange={(e) => setGebietId(e.target.value)}
+          className="shrink-0 px-2 py-1.5 border rounded-lg text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-violet-400 md:mr-auto"
+          aria-label="Gebiet wählen"
+        >
+          {gebiete.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
         <div className="flex gap-1.5 md:gap-2 overflow-x-auto -mx-1 px-1 scrollbar-thin">
           <button
             onClick={() => setShowBezirke(!showBezirke)}
@@ -290,9 +321,9 @@ export default function MapView() {
                 ? "bg-violet-600 text-white"
                 : "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200"
             }`}
-            title="Bezirke"
+            title={gebiet.flaechenName}
           >
-            🏛 <span className="hidden md:inline">Bezirke </span>({bezirke.length})
+            🏛 <span className="hidden md:inline">{gebiet.flaechenName} </span>({bezirke.length})
           </button>
           <button
             onClick={() => setShowSeniorenheime(!showSeniorenheime)}
@@ -383,13 +414,31 @@ export default function MapView() {
 
           {/* Liste filtern */}
           <div className="p-3 border-b space-y-2">
-            <input
-              type="text"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder="Liste filtern…"
-              className="w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
-            />
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                placeholder="Liste filtern…"
+                className="flex-1 min-w-0 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+              />
+              {/* Gemeinde-Filter – nur bei Gebieten mit mehreren Gemeinden, in derselben Zeile (kostet keine Höhe) */}
+              {gemeinden.length > 1 && (
+                <select
+                  value={gemeindeFilter}
+                  onChange={(e) => setGemeindeFilter(e.target.value)}
+                  className="shrink-0 max-w-[45%] px-2 py-2 border rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-400"
+                  aria-label="Gemeinde wählen"
+                >
+                  <option value="">Gemeinde</option>
+                  {gemeinden.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
             {/* Typ-Filter */}
             <div className="flex gap-1">
               <button
@@ -443,18 +492,18 @@ export default function MapView() {
               }`}
               title="Bekannte Straßen ausblenden"
             >
-              {hideKnown ? "✓ Nur unbekannte" : `Nur unbekannte (${knownStreets.size} bekannt)`}
+              {hideKnown ? "✓ Nur unbekannte" : `Nur unbekannte (${knownCount} bekannt)`}
             </button>
           </div>
 
           {/* Straßenliste */}
           <div className="flex-1 overflow-y-auto">
             {filtered.map((s) => {
-              const isKnown = knownStreets.has(s.name);
-              const isSelected = selected?.name === s.name;
+              const isKnown = knownStreets.has(s.key);
+              const isSelected = selected?.key === s.key;
               return (
                 <div
-                  key={s.name}
+                  key={s.key}
                   className={`px-3 py-3 md:py-2 text-sm border-b transition-colors flex items-center gap-3 ${
                     isSelected
                       ? "bg-violet-50 text-violet-900 font-medium"
@@ -468,7 +517,7 @@ export default function MapView() {
                     checked={isKnown}
                     onChange={(e) => {
                       e.stopPropagation();
-                      toggleKnown(s.name);
+                      toggleKnown(s.key);
                     }}
                     onClick={(e) => e.stopPropagation()}
                     className="shrink-0 cursor-pointer accent-emerald-600 w-5 h-5"
@@ -492,13 +541,17 @@ export default function MapView() {
                       }`}
                     />
                     <span className="truncate">{s.name}</span>
+                    {/* Gemeinde dazu, solange nicht ohnehin nach einer Gemeinde gefiltert ist */}
+                    {s.gemeinde && !gemeindeFilter && (
+                      <span className="ml-auto shrink-0 text-xs text-slate-400 font-normal">{s.gemeinde}</span>
+                    )}
                   </button>
                 </div>
               );
             })}
             {filtered.length === 0 && (
               <p className="px-3 py-4 text-sm text-slate-400 text-center">
-                Keine Straßen gefunden
+                {daten ? "Keine Straßen gefunden" : "Lädt…"}
               </p>
             )}
           </div>
@@ -506,8 +559,8 @@ export default function MapView() {
           {/* Info */}
           <div className="p-3 border-t text-xs text-slate-400">
             {selected
-              ? `${selected.name} · ${selected.segments.length} Segmente`
-              : `${filtered.length} Straßen · ${knownStreets.size} bekannt`}
+              ? `${selected.name}${selected.gemeinde ? ` (${selected.gemeinde})` : ""} · ${selected.segments.length} Segmente`
+              : `${filtered.length} Straßen · ${knownCount} bekannt`}
           </div>
         </div>
 
@@ -526,6 +579,7 @@ export default function MapView() {
             }
             poiMarkers={poiMarkers}
             polygons={bezirksPolygons}
+            view={mapView}
           />
         </div>
       </div>

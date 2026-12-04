@@ -1,6 +1,6 @@
 # Stadtplan Graz — Status
 
-**Letzte Aktualisierung:** 03.05.2026
+**Letzte Aktualisierung:** 04.12.2026
 **Slug:** `stadtplan-graz`
 **Kontext:** `./CONTEXT.md`
 **Repo:** GitHub `sGillissen/stadtplan-graz`
@@ -8,7 +8,7 @@
 
 ## Aktueller Stand
 
-Interaktiver Stadtplan von Graz mit Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Stadtbezirke). Startseite zeigt direkt die Kartenansicht.
+Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: Kainbach, Laßnitzhöhe, Nestelbach, St. Marein), Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Bezirke bzw. Gemeinden). Startseite zeigt direkt die Kartenansicht.
 
 **Architektur:** Vite + React + TypeScript + Tailwind (SPA), Leaflet für die Karte (OpenStreetMap-Tiles), Supabase als Backend (Auth + DB, aktuell nicht aktiv genutzt).
 
@@ -16,12 +16,22 @@ Interaktiver Stadtplan von Graz mit Straßenverläufen, Adress-Suche und POI-Lay
 
 | Prio | Thema |
 |---|---|
+| hoch | **Gebiet „Bezirk Leibnitz“** (Wildon bis slowenische Grenze, rund 29 Gemeinden) — Gemeindeliste in `scripts/gebiet-daten.mjs` eintragen, Daten erzeugen, Einrichtungen prüfen. Bei so vielen Gemeinden Dateigröße und Länge des Gemeinde-Filters ansehen |
+| offen | **Graz-Umgebung, Entscheidungen von Sven:** Schwarzl Klinik (Laßnitzhöhe, nicht im Krankenanstalten-Verzeichnis) aufnehmen? ORG Laßnitzhöhe eigens nennen? Lebenswelten Kainbach unter Seniorenheime belassen? |
+| niedrig | **Exposé-Überreste** — `CreateExpose.tsx`, `PDFTemplate.tsx` u. a. liegen im Repo, Einbindung ungeprüft |
 | niedrig | **Quiz-Dateien aufräumen** — `Home.tsx`, `QuizLocation.tsx`, `QuizName.tsx`, `Progress.tsx`, `useProgress.ts`, `streets.ts` liegen noch im Repo (tree-shaked) |
 | optional | **Weitere POI-Layer** — Apotheken, Kindergärten etc. leicht ergänzbar dank generischem `poiMarkers`-System |
 | optional | **Bekannte Straßen geräteübergreifend** — aktuell nur localStorage; bei Bedarf Supabase-Anbindung |
 | optional | **Bottom-Sheet Drag-Geste** — derzeit nur Toggle-Button (3 States); Drag-Geste später nachrüstbar |
 
 ## Verlauf
+
+### 04.12.2026 — Session 17
+- ✅ **Gebiets-Auswahl:** Dropdown im Kopf (Graz / Graz-Umgebung), Wahl wird im Browser gemerkt; jedes Gebiet lädt als eigener Chunk. Graz unverändert (147 H+N, 17 Bezirke, 26 Heime, 11 Spitäler, 146 Schulen), alte „bekannt“-Häkchen bleiben gültig
+- ✅ **Graz-Umgebung:** 483 Straßen in 4 Gemeinden (20 Haupt, 13 Neben, 450 übrige), Gemeindegrenzen statt Bezirke. Einteilung am Land: Haupt = Bundes-/Landesstraßen, Neben = Verbindungsstraßen, Übrige inkl. benannter Zufahrten
+- ✅ **Gemeinde in der Liste** (grau am Eintrag) + Gemeinde-Filter neben „Liste filtern…“; gleichnamige Straßen in verschiedenen Gemeinden sind getrennte Einträge mit eigenem Häkchen
+- ✅ **Einrichtungen geprüft** gegen Schulverzeichnis des Bundes, Pflegewohnheim-Liste des Landes und Krankenanstalten-Verzeichnis: 6 Schulen, 5 Pflege/Betreutes Wohnen, 1 Spital. OSM allein war lückenhaft (2 Pflegeheime fehlten, „Sanatorium“ und „Luisenheim“ sind keine eigenen Kliniken)
+- ✅ **Datenskript im Repo:** `scripts/gebiet-daten.mjs` (Overpass mit Ausweichservern, Zuordnung der Wege zur Gemeinde über die Grenzpolygone)
 
 ### 03.05.2026 — Session 16
 - ✅ **Bekannte Straßen markieren:** Checkbox pro Straße in der Sidebar (links neben Typ-Punkt); Persistenz in `localStorage` (Key `stadtplan_known_streets`); bekannte Straßen werden in der Liste gedimmt; neuer Filter-Button „Nur unbekannte" als eigene Zeile unter den Typ-Filtern (kostet keine Breite); Footer zeigt Anzahl bekannter Straßen

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -63,6 +63,8 @@ interface GrazMapProps {
   }>;
   /** Cursor-Stil */
   crosshair?: boolean;
+  /** Kartenausschnitt (Mitte + Zoom). Ändert sich der Wert (Gebietswechsel), springt die Karte dorthin. Default: Graz */
+  view?: { center: [number, number]; zoom: number };
 }
 
 /** Klick-Handler als Leaflet-Hook */
@@ -91,6 +93,20 @@ function FlyToHandler({ position }: { position?: [number, number] }) {
       map.flyTo(position, 15, { duration: 0.8 });
     }
   }, [position, map]);
+  return null;
+}
+
+/** Springt zum Ausschnitt, wenn sich das Gebiet ändert (nicht beim ersten Anzeigen – das macht MapContainer selbst) */
+function ViewHandler({ view }: { view?: { center: [number, number]; zoom: number } }) {
+  const map = useMap();
+  const ersterLauf = useRef(true);
+  useEffect(() => {
+    if (ersterLauf.current) {
+      ersterLauf.current = false;
+      return;
+    }
+    if (view) map.setView(view.center, view.zoom);
+  }, [view, map]);
   return null;
 }
 
@@ -131,11 +147,12 @@ export default function GrazMap({
   flyTo,
   fitBounds,
   crosshair,
+  view,
 }: GrazMapProps) {
   return (
     <MapContainer
-      center={GRAZ_CENTER}
-      zoom={DEFAULT_ZOOM}
+      center={view?.center ?? GRAZ_CENTER}
+      zoom={view?.zoom ?? DEFAULT_ZOOM}
       className={`w-full h-full rounded-lg ${crosshair ? "cursor-crosshair" : ""}`}
       zoomControl={true}
       attributionControl={true}
@@ -166,6 +183,7 @@ export default function GrazMap({
       ))}
 
       <ClickHandler onClick={onMapClick} disabled={clickDisabled} />
+      <ViewHandler view={view} />
       <FlyToHandler position={flyTo} />
       <FitBoundsHandler bounds={fitBounds} />
 

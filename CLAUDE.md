@@ -16,10 +16,23 @@
 | `/stadtplan` | Redirect → `/` | Alte URL, leitet um |
 
 ### Wichtige Komponenten
-- `GrazMap.tsx` – Wiederverwendbare Leaflet-Karte mit Props: `markers`, `polylines`, `polygons`, `poiMarkers`, `flyTo`, `fitBounds`, `onMapClick`, `crosshair`, `clickDisabled`
-- `MapView.tsx` – Stadtplan-Ansicht mit zwei Suchfeldern (Nominatim + Listen-Filter), Sidebar (Straßenliste mit Checkboxen für „bekannt"), POI-Toggle-Buttons und Karte. Auf Mobile: Karte vollflächig + Bottom-Sheet für Sidebar.
+- `GrazMap.tsx` – Wiederverwendbare Leaflet-Karte mit Props: `view` (Mitte + Zoom, springt bei Gebietswechsel), `markers`, `polylines`, `polygons`, `poiMarkers`, `flyTo`, `fitBounds`, `onMapClick`, `crosshair`, `clickDisabled`
+- `MapView.tsx` – Stadtplan-Ansicht mit Gebiets-Auswahl, zwei Suchfeldern (Nominatim + Listen-Filter), Sidebar (Straßenliste mit Checkboxen für „bekannt"), POI-Toggle-Buttons und Karte. Auf Mobile: Karte vollflächig + Bottom-Sheet für Sidebar.
 
-### Daten
+### Gebiete (seit 04.12.2026)
+Die App zeigt wahlweise mehrere Gebiete; Auswahl im Kopf (Dropdown), gemerkt in `localStorage` (`stadtplan_gebiet`).
+- **Liste der Gebiete:** `src/data/gebiete/index.ts` (Name, Kartenmitte, Zoom, Suchbereich, Lader). Typen in `src/data/gebiete/typen.ts`.
+- **Jedes Gebiet ist ein eigener Chunk** (`import()` beim Wählen), die übrigen Straßen („Alle“) noch einmal ein eigener.
+- **Graz** (`gebiete/graz.ts`) bindet die alten Dateien `src/data/*.ts` unverändert ein und baut dort die Popup-Texte.
+- **Graz-Umgebung** (`gebiete/graz-umgebung/`): Kainbach, Laßnitzhöhe, Nestelbach, St. Marein. `strassen-hn.ts`, `strassen-alle.ts`, `grenzen.ts` sind **erzeugt** (nicht von Hand ändern), `einrichtungen.ts` ist **von Hand gepflegt** und gegen offizielle Listen geprüft.
+- **Datenskript:** `node scripts/gebiet-daten.mjs <gebiet>` holt Gemeindegrenzen und Straßen aus Overpass, ordnet jeden Weg der Gemeinde zu, in der die meisten seiner Punkte liegen (Wege überwiegend außerhalb fallen weg), und schreibt die drei Dateien. Rohdaten-Cache in `scripts/.cache/` (nicht im Repo). Mehrere Overpass-Server mit Wiederholung, weil der Hauptserver oft überlastet ist (502).
+- **Einteilung am Land** (im Skript, Funktion `einteilen`): Haupt = Bundes-/Landesstraßen (OSM primary/secondary oder Nummer B…/L…), Neben = OSM tertiary ohne Nummer, Übrige = Rest inkl. benannter Zufahrten (`service`). Autobahn, Feld-/Waldwege und Wege ohne Namen fehlen bewusst. Mit der Graz-Regel (Haupt = primary) wäre „Haupt“ am Land fast leer.
+- **Schlüssel einer Straße** (`Strasse.key`): in Graz der reine Name (alte Häkchen bleiben gültig), sonst `gebiet|Gemeinde|Name`, weil z. B. „Hauptstraße“ in mehreren Gemeinden vorkommt. Auswahl, React-Key und „bekannt“ laufen über `key`, nie über `name`.
+- **Gemeinde in der Liste:** grau rechts am Eintrag; Gemeinde-Filter als Dropdown neben „Liste filtern…“ (nur bei Gebieten mit mehreren Gemeinden).
+- **Neues Gebiet:** Schritte stehen im Kopf von `src/data/gebiete/index.ts`. Geplant: Bezirk Leibnitz.
+- **Falle OSM-Namen:** „St. Marein bei Graz“ steht mit „St.“, nicht „Sankt“ – Gemeinden per Relation-ID festlegen, nicht per Name.
+
+### Daten (Graz)
 - `src/data/streetRoutes.ts` – 147 Straßenverläufe aus OpenStreetMap Overpass API (primary + secondary + tertiary/residential); statisch generiert, 3.063 Segmente als Koordinaten-Arrays
 - `src/data/seniorenheime.ts` – 26 Pflegeheime/Seniorenheime in Graz (4 GGZ + 22 privat); Koordinaten via Nominatim geocodiert
 - `src/data/spitaeler.ts` – 11 Krankenhäuser in Graz (7 öffentlich + 4 privat); Koordinaten via Nominatim geocodiert
@@ -43,7 +56,7 @@
 
 ### Bekannte Straßen markieren („Lern-Modus")
 - Checkbox pro Listeneintrag in der Sidebar; Klick auf Checkbox = toggelt „bekannt", Klick auf Rest = Straße auf Karte zeigen (`stopPropagation` auf Checkbox-Events)
-- Persistenz: `localStorage`-Key `stadtplan_known_streets` als JSON-Array von Straßennamen (Name = unique Key, da pro Straße alle Segmente gruppiert sind)
+- Persistenz: `localStorage`-Key `stadtplan_known_streets` als JSON-Array von Straßen-Schlüsseln (Graz: Name; andere Gebiete: `gebiet|Gemeinde|Name`, siehe „Gebiete“). Zähler „bekannt“ gilt je Gebiet (`gehoertZuGebiet`)
 - Visuelles Feedback: bekannte Straßen werden in der Liste gedimmt (`text-slate-400`)
 - Filter „Nur unbekannte" als eigene Zeile unter den Typ-Filtern – kostet keine Breite und blendet bekannte Straßen aus der Liste aus
 - Footer zeigt zusätzlich die Anzahl bekannter Straßen

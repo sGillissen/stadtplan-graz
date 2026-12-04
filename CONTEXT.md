@@ -1,6 +1,6 @@
 # Stadtplan Graz — Kontext
 
-Interaktiver Stadtplan von Graz mit Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Stadtbezirke).
+Interaktiver Stadtplan mit Straßenverläufen, Adress-Suche und POI-Layern (Seniorenheime, Spitäler, Schulen, Bezirke/Gemeinden). Wählbare Gebiete: Graz, Graz-Umgebung (Kainbach, Laßnitzhöhe, Nestelbach, St. Marein); geplant: Bezirk Leibnitz.
 
 ## Steckbrief
 
