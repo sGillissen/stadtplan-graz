@@ -35,6 +35,7 @@ Interaktiver Stadtplan mit wählbarem Gebiet (**Graz**, **Graz-Umgebung**: ganze
 - ✅ **Einrichtungen geprüft** gegen Schulverzeichnis des Bundes, Pflegewohnheim-Liste des Landes und Krankenanstalten-Verzeichnis: 6 Schulen, 5 Pflege/Betreutes Wohnen, 1 Spital. OSM allein war lückenhaft (2 Pflegeheime fehlten, „Sanatorium“ und „Luisenheim“ sind keine eigenen Kliniken)
 - ✅ **Bezirk Leibnitz:** 29 Gemeinden, 3.438 Straßen (210 Haupt, 68 Neben), Gemeindegrenzen. Einrichtungen geprüft gegen dieselben drei amtlichen Quellen plus Landesliste „Betreutes Wohnen“: 72 Schulen, 22 Pflegeheime, 9 Betreutes Wohnen, LKH Wagna. Datenskript kann jetzt ganze Bezirke (eine Zeile mit Bezirks-Relation und Gemeindekennzahl)
 - ✅ **Graz-Umgebung auf den ganzen Bezirk erweitert** (Svens Hinweis: es fehlten Pflegeheime – sie lagen in den 32 nicht erfassten Gemeinden): 36 Gemeinden, 4.709 Straßen, 78 Schulen, 32 Pflegeheime, 16 Betreutes Wohnen, 7 Spitäler/Reha-Kliniken. Schlüssel der ersten vier Gemeinden unverändert, alte Häkchen gültig
+- ✅ **Route in Google Maps:** Link im Popup jedes Pins, in der Fußzeile der Liste bei gewählter Straße und nach einer Adress-Suche. Öffnet Google Maps mit dem Ziel, Start = eigener Standort. Kein eigener Routenplaner (bewusst: kein Dienst, keine Kosten). Suchtreffer heißen jetzt „Dorfplatz 20“ statt „20“
 - ✅ **Datenskript im Repo:** `scripts/gebiet-daten.mjs` (Overpass mit Ausweichservern, Zuordnung der Wege zur Gemeinde über die Grenzpolygone)
 
 ### 03.05.2026 — Session 16

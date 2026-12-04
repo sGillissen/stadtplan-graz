@@ -13,6 +13,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { googleMapsRoute } from "@/lib/route";
 
 /** Graz Zentrum */
 const GRAZ_CENTER: [number, number] = [47.0707, 15.4387];
@@ -119,6 +120,13 @@ function FitBoundsHandler({ bounds }: { bounds?: [[number, number], [number, num
     }
   }, [bounds, map]);
   return null;
+}
+
+/** Ziel einer Einrichtung: normalerweise der Pin. Ist die Lage nur ungefähr, die Adresse (erste Zeile der Details) samt Name,
+ *  damit Google das Haus selbst sucht und nicht zur Straßenmitte führt. */
+function poiZiel(poi: { lat: number; lng: number; name: string; details?: string }): string | [number, number] {
+  if (poi.details?.includes("(Lage ungefähr)")) return `${poi.name}, ${poi.details.split("\n")[0]}`;
+  return [poi.lat, poi.lng];
 }
 
 /** Farbiger SVG-Marker als Leaflet-Icon */
@@ -255,6 +263,14 @@ export default function GrazMap({
                   {poi.details}
                 </div>
               )}
+              <a
+                href={googleMapsRoute(poiZiel(poi))}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: "inline-block", fontSize: 12, marginTop: 6 }}
+              >
+                🧭 Route in Google Maps
+              </a>
             </div>
           </Popup>
         </Marker>

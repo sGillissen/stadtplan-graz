@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import GrazMap from "@/components/GrazMap";
+import { googleMapsRoute } from "@/lib/route";
 import { gebiete, gehoertZuGebiet } from "@/data/gebiete";
 import type { GebietDaten, Strasse } from "@/data/gebiete/typen";
 
@@ -151,7 +152,10 @@ export default function MapView() {
     const lat = parseFloat(r.lat);
     const lng = parseFloat(r.lon);
     // Kurzname: erster Teil vor dem Komma
-    const label = r.display_name.split(",")[0].trim();
+    // const label = r.display_name.split(",")[0].trim();
+    // Bei Adressen steht die Hausnummer vorne („20, Dorfplatz, …“) → „Dorfplatz 20“
+    const teile = r.display_name.split(",").map((t: string) => t.trim());
+    const label = /^\d+\w?$/.test(teile[0]) && teile[1] ? `${teile[1]} ${teile[0]}` : teile[0];
     setSearchMarker({ lat, lng, label });
     setFlyTarget([lat, lng]);
     setSearchQuery(label);
@@ -277,6 +281,30 @@ export default function MapView() {
     }
     return [[minLat, minLng], [maxLat, maxLng]];
   }, [selected]);
+
+  // Ziel für „Route in Google Maps“: gewählte Straße oder gefundene Adresse.
+  // Bei Straßen ein Punkt AUF der Straße (der Punkt, der der Mitte aller Punkte am nächsten liegt) –
+  // eindeutig, auch wenn es den Straßennamen in mehreren Gemeinden gibt.
+  const routenZiel = useMemo<[number, number] | null>(() => {
+    if (selected) {
+      const pts = selected.segments.flat();
+      if (pts.length === 0) return null;
+      const mLat = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+      const mLng = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      let best = pts[0];
+      let bestD = Infinity;
+      for (const p of pts) {
+        const d = (p[0] - mLat) ** 2 + ((p[1] - mLng) * 0.68) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          best = p;
+        }
+      }
+      return [best[0], best[1]];
+    }
+    if (searchMarker) return [searchMarker.lat, searchMarker.lng];
+    return null;
+  }, [selected, searchMarker]);
 
   // POI-Marker für Seniorenheime + Spitäler
   const poiMarkers = useMemo(() => {
@@ -569,11 +597,26 @@ export default function MapView() {
             )}
           </div>
 
-          {/* Info */}
-          <div className="p-3 border-t text-xs text-slate-400">
-            {selected
-              ? `${selected.name}${selected.gemeinde ? ` (${selected.gemeinde})` : ""} · ${selected.segments.length} Segmente`
-              : `${filtered.length} Straßen · ${knownCount} bekannt`}
+          {/* Info – mit Link „Route“ zur gewählten Straße bzw. gefundenen Adresse (keine eigene Zeile) */}
+          <div className="p-3 border-t text-xs text-slate-400 flex items-center justify-between gap-2">
+            <span className="truncate">
+              {selected
+                ? `${selected.name}${selected.gemeinde ? ` (${selected.gemeinde})` : ""} · ${selected.segments.length} Segmente`
+                : searchMarker
+                ? searchMarker.label
+                : `${filtered.length} Straßen · ${knownCount} bekannt`}
+            </span>
+            {routenZiel && (
+              <a
+                href={googleMapsRoute(routenZiel)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 text-blue-600 hover:underline font-medium"
+                title="Route in Google Maps öffnen (Start: eigener Standort)"
+              >
+                🧭 Route
+              </a>
+            )}
           </div>
         </div>
 

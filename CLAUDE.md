@@ -58,6 +58,11 @@ Die App zeigt wahlweise mehrere Gebiete; Auswahl im Kopf (Dropdown), gemerkt in 
 - **Neben**: nur secondary
 - **Alle**: primary + secondary + Lazy-Load von `streetRoutesAll.ts` (1.997 weitere Straßen). Erster Klick triggert `import()`, danach gecacht. TypeFilter-State: `"hn" | "primary" | "secondary" | "alle"`
 
+### Route in Google Maps (seit 04.12.2026)
+- Kein eigener Routenplaner: `googleMapsRoute(ziel)` in `src/lib/route.ts` baut nur den Link `https://www.google.com/maps/dir/?api=1&destination=…` (Start = Standort des Geräts, neuer Tab).
+- **Pin-Popup** (`GrazMap.tsx`, `poiZiel`): Ziel = Koordinaten; steht „(Lage ungefähr)“ in den Details, stattdessen „Name, Adresse“ (Google findet die Adresse dann selbst).
+- **Fußzeile der Liste** (`MapView.tsx`, `routenZiel`): bei gewählter Straße der Punkt auf der Straße, der ihrem Schwerpunkt am nächsten liegt (Koordinaten statt Name, weil Gemeindenamen gekürzt sind und Straßennamen mehrfach vorkommen); sonst der Adress-Suchtreffer.
+
 ### Bekannte Straßen markieren („Lern-Modus")
 - Checkbox pro Listeneintrag in der Sidebar; Klick auf Checkbox = toggelt „bekannt", Klick auf Rest = Straße auf Karte zeigen (`stopPropagation` auf Checkbox-Events)
 - Persistenz: `localStorage`-Key `stadtplan_known_streets` als JSON-Array von Straßen-Schlüsseln (Graz: Name; andere Gebiete: `gebiet|Gemeinde|Name`, siehe „Gebiete“). Zähler „bekannt“ gilt je Gebiet (`gehoertZuGebiet`)
