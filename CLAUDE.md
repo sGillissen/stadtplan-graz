@@ -25,11 +25,13 @@ Die App zeigt wahlweise mehrere Gebiete; Auswahl im Kopf (Dropdown), gemerkt in 
 - **Jedes Gebiet ist ein eigener Chunk** (`import()` beim Wählen), die übrigen Straßen („Alle“) noch einmal ein eigener.
 - **Graz** (`gebiete/graz.ts`) bindet die alten Dateien `src/data/*.ts` unverändert ein und baut dort die Popup-Texte.
 - **Graz-Umgebung** (`gebiete/graz-umgebung/`): Kainbach, Laßnitzhöhe, Nestelbach, St. Marein. `strassen-hn.ts`, `strassen-alle.ts`, `grenzen.ts` sind **erzeugt** (nicht von Hand ändern), `einrichtungen.ts` ist **von Hand gepflegt** und gegen offizielle Listen geprüft.
+- **Bezirk Leibnitz** (`gebiete/leibnitz/`, seit 04.12.2026): 29 Gemeinden, 3.438 Straßen. Im Skript als ganzer Bezirk eingetragen (`bezirk: 36182, gkz: "610"`): Gemeinden werden über die Gemeindekennzahl gesucht, Grenzen und Straßen kommen in je einer Abfrage. Gemeindenamen werden gekürzt (`kurzname`: „Sankt Veit in der Südsteiermark“ → „St. Veit“); das Skript bricht ab, wenn die Kurznamen nicht eindeutig sind. Grenzen gröber gespeichert (`grenzAbstand`).
 - **Datenskript:** `node scripts/gebiet-daten.mjs <gebiet>` holt Gemeindegrenzen und Straßen aus Overpass, ordnet jeden Weg der Gemeinde zu, in der die meisten seiner Punkte liegen (Wege überwiegend außerhalb fallen weg), und schreibt die drei Dateien. Rohdaten-Cache in `scripts/.cache/` (nicht im Repo). Mehrere Overpass-Server mit Wiederholung, weil der Hauptserver oft überlastet ist (502).
 - **Einteilung am Land** (im Skript, Funktion `einteilen`): Haupt = Bundes-/Landesstraßen (OSM primary/secondary oder Nummer B…/L…), Neben = OSM tertiary ohne Nummer, Übrige = Rest inkl. benannter Zufahrten (`service`). Autobahn, Feld-/Waldwege und Wege ohne Namen fehlen bewusst. Mit der Graz-Regel (Haupt = primary) wäre „Haupt“ am Land fast leer.
 - **Schlüssel einer Straße** (`Strasse.key`): in Graz der reine Name (alte Häkchen bleiben gültig), sonst `gebiet|Gemeinde|Name`, weil z. B. „Hauptstraße“ in mehreren Gemeinden vorkommt. Auswahl, React-Key und „bekannt“ laufen über `key`, nie über `name`.
 - **Gemeinde in der Liste:** grau rechts am Eintrag; Gemeinde-Filter als Dropdown neben „Liste filtern…“ (nur bei Gebieten mit mehreren Gemeinden).
-- **Neues Gebiet:** Schritte stehen im Kopf von `src/data/gebiete/index.ts`. Geplant: Bezirk Leibnitz.
+- **Neues Gebiet:** Schritte stehen im Kopf von `src/data/gebiete/index.ts`. Für einen ganzen Bezirk reicht im Skript eine Zeile nach dem Muster von `leibnitz`.
+- **Einrichtungen prüfen** (bewährte Quellen): Schulverzeichnis schulen-online.at (Schulkennzahl beginnt mit der Bezirksnummer), Land Steiermark „Standorte Pflegewohnheime“ (xlsx), Krankenanstalten-Verzeichnis des Sozialministeriums (xlsx). OSM allein ist lückenhaft und enthält Falsches.
 - **Falle OSM-Namen:** „St. Marein bei Graz“ steht mit „St.“, nicht „Sankt“ – Gemeinden per Relation-ID festlegen, nicht per Name.
 
 ### Daten (Graz)

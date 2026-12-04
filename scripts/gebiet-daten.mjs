@@ -31,7 +31,14 @@ const GEBIETE = {
       { name: "St. Marein", rel: 3815771 },
     ],
   },
+  // Ganzer politischer Bezirk: Gemeinden werden über die Gemeindekennzahl (ref:at:gkz) selbst gesucht.
+  // bezirk = OSM-Relation der Bezirksgrenze (admin_level=6), gkz = Anfang der Gemeindekennzahlen
+  // grenzAbstand: Mindestabstand der Grenzpunkte in Grad (0.0003 ≈ 30 m) – bei großen Gebieten gröber, spart Dateigröße
+  leibnitz: { bezirk: 36182, gkz: "610", grenzAbstand: 0.0003 },
 };
+
+/** Gemeindenamen für Liste und Filter kürzen: „Sankt Veit in der Südsteiermark“ → „St. Veit“ */
+const kurzname = (n) => n.replace(/Sankt /g, "St. ").replace(/ (an der|am|im|in der|in|bei|ob) .+$/, "");
 
 // ── Einteilung der Straßen am Land ─────────────────────────────────────────
 // Haupt  (primary):   Bundes- und Landesstraßen = OSM primary/secondary oder Straßennummer B…/L…
@@ -139,10 +146,28 @@ if (!gebiet) {
   process.exit(1);
 }
 
-// 1. Gemeindegrenzen
+// 0. Bei ganzen Bezirken: Gemeinden suchen
+if (gebiet.bezirk) {
+  const d = await overpass(
+    `gemeinden_${slug}.json`,
+    `[out:json][timeout:90];rel["boundary"="administrative"]["admin_level"="8"]["ref:at:gkz"~"^${gebiet.gkz}"];out tags;`
+  );
+  gebiet.gemeinden = d.elements
+    .map((e) => ({ name: kurzname(e.tags.name), rel: e.id }))
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+  if (new Set(gebiet.gemeinden.map((g) => g.name)).size !== gebiet.gemeinden.length) throw new Error("Gekürzte Gemeindenamen nicht eindeutig");
+  console.log(`${gebiet.gemeinden.length} Gemeinden: ${gebiet.gemeinden.map((g) => g.name).join(", ")}\n`);
+}
+
+// 1. Gemeindegrenzen (bei Bezirken alle in einer Abfrage)
 const grenzen = [];
+const alleGrenzen = gebiet.bezirk
+  ? await overpass(`grenzen_${slug}.json`, `[out:json][timeout:180];rel(id:${gebiet.gemeinden.map((g) => g.rel).join(",")});out geom;`)
+  : null;
 for (const g of gebiet.gemeinden) {
-  const d = await overpass(`grenze_${g.rel}.json`, `[out:json][timeout:120];rel(${g.rel});out geom;`);
+  const d = alleGrenzen
+    ? { elements: alleGrenzen.elements.filter((e) => e.id === g.rel) }
+    : await overpass(`grenze_${g.rel}.json`, `[out:json][timeout:120];rel(${g.rel});out geom;`);
   const wege = d.elements[0].members
     .filter((m) => m.type === "way" && m.role !== "inner" && m.geometry)
     .map((m) => m.geometry.map((p) => [p.lat, p.lon]));
@@ -155,12 +180,15 @@ const gemeindeVon = (p) => grenzen.find((g) => g.ringe.some((r) => imRing(p, r))
 
 // 2. Straßen je Gemeinde abrufen, Wege nur einmal zählen
 const wege = new Map();
-for (const g of gebiet.gemeinden) {
+// Bei Bezirken eine einzige Abfrage über die Bezirksfläche, sonst eine je Gemeinde
+const abfragen = gebiet.bezirk ? [{ rel: gebiet.bezirk }] : gebiet.gemeinden;
+for (const g of abfragen) {
   const d = await overpass(
     `str_${g.rel}.json`,
-    `[out:json][timeout:120];area(${3600000000 + g.rel})->.a;way(area.a)["highway"~"^(${KLASSEN.join("|")})(_link)?$"]["name"];out tags geom;`
+    `[out:json][timeout:180];area(${3600000000 + g.rel})->.a;way(area.a)["highway"~"^(${KLASSEN.join("|")})(_link)?$"]["name"];out tags geom;`
   );
-  for (const w of d.elements) if (w.tags?.name && KLASSEN.includes(w.tags.highway.replace("_link", ""))) wege.set(w.id, w);
+  // Reine Zahlen als „Name“ (z. B. „61“) sind Erfassungsfehler in OSM, keine Straßennamen
+  for (const w of d.elements) if (w.tags?.name && !/^\d+$/.test(w.tags.name.trim()) && KLASSEN.includes(w.tags.highway.replace("_link", ""))) wege.set(w.id, w);
 }
 
 // 3. Jeden Weg der Gemeinde zuordnen, in der die meisten seiner Punkte liegen.
@@ -203,7 +231,7 @@ schreibe("strassen-alle.ts", "strassenAlle", alle);
 writeFileSync(
   join(ziel, "grenzen.ts"),
   `${kopf}import type { Flaeche } from "../typen";\n\nexport const grenzen: Flaeche[] = [\n${grenzen
-    .map((g) => `  { label: ${JSON.stringify(g.name)}, rings: ${JSON.stringify(g.ringe.map((r) => ausduennen(r).map(([a, b]) => [r5(a), r5(b)])))} },`)
+    .map((g) => `  { label: ${JSON.stringify(g.name)}, rings: ${JSON.stringify(g.ringe.map((r) => ausduennen(r, gebiet.grenzAbstand).map(([a, b]) => [r5(a), r5(b)])))} },`)
     .join("\n")}\n];\n`
 );
 

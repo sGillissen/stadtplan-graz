@@ -29,6 +29,16 @@ export const gebiete: Gebiet[] = [
     laden: () => import("./graz-umgebung").then((m) => m.daten),
     ladenAlle: () => import("./graz-umgebung").then((m) => m.ladenAlle()),
   },
+  {
+    id: "leibnitz",
+    name: "Bezirk Leibnitz",
+    center: [46.8, 15.53],
+    zoom: 11,
+    bounds: [[46.612, 15.306], [47.02, 15.759]],
+    flaechenName: "Gemeinden",
+    laden: () => import("./leibnitz").then((m) => m.daten),
+    ladenAlle: () => import("./leibnitz").then((m) => m.ladenAlle()),
+  },
 ];
 
 /** Prefix der „bekannt“-Schlüssel eines Gebiets. Graz-Schlüssel sind reine Straßennamen ohne „|“. */

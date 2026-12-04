@@ -443,7 +443,7 @@ export default function MapView() {
             <div className="flex gap-1">
               <button
                 onClick={() => setTypeFilter("hn")}
-                className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                className={`px-1.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap ${
                   typeFilter === "hn"
                     ? "bg-slate-800 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -453,7 +453,7 @@ export default function MapView() {
               </button>
               <button
                 onClick={() => setTypeFilter("primary")}
-                className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                className={`px-1.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap ${
                   typeFilter === "primary"
                     ? "bg-red-600 text-white"
                     : "bg-red-50 text-red-700 hover:bg-red-100"
@@ -463,7 +463,7 @@ export default function MapView() {
               </button>
               <button
                 onClick={() => setTypeFilter("secondary")}
-                className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                className={`px-1.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap ${
                   typeFilter === "secondary"
                     ? "bg-amber-600 text-white"
                     : "bg-amber-50 text-amber-700 hover:bg-amber-100"
@@ -473,7 +473,7 @@ export default function MapView() {
               </button>
               <button
                 onClick={handleAlleClick}
-                className={`px-2 py-1 text-xs rounded-md transition-colors ${
+                className={`px-1.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap ${
                   typeFilter === "alle"
                     ? "bg-violet-600 text-white"
                     : "bg-violet-50 text-violet-700 hover:bg-violet-100"
