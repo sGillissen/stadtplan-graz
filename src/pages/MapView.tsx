@@ -213,6 +213,19 @@ export default function MapView() {
     [streetRoutes]
   );
 
+  // Zahlen auf den Knöpfen „H+N“ und „Alle“: gelten für die gewählte Gemeinde, sonst fürs ganze Gebiet
+  const hnCount = useMemo(
+    () => (gemeindeFilter ? streetRoutes.filter((s) => s.gemeinde === gemeindeFilter).length : streetRoutes.length),
+    [streetRoutes, gemeindeFilter]
+  );
+  const alleCount = useMemo(
+    () =>
+      allStreets
+        ? hnCount + (gemeindeFilter ? allStreets.filter((s) => s.gemeinde === gemeindeFilter).length : allStreets.length)
+        : null,
+    [allStreets, hnCount, gemeindeFilter]
+  );
+
   // Gefilterte Straßenliste
   const filtered = useMemo(() => {
     // Basis: primary+secondary (immer geladen)
@@ -449,7 +462,7 @@ export default function MapView() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                H+N ({streetRoutes.length})
+                H+N ({hnCount})
               </button>
               <button
                 onClick={() => setTypeFilter("primary")}
@@ -479,7 +492,7 @@ export default function MapView() {
                     : "bg-violet-50 text-violet-700 hover:bg-violet-100"
                 }`}
               >
-                {loadingAll ? "Lädt…" : `Alle${allStreets ? ` (${streetRoutes.length + allStreets.length})` : ""}`}
+                {loadingAll ? "Lädt…" : `Alle${alleCount !== null ? ` (${alleCount})` : ""}`}
               </button>
             </div>
             {/* Filter: nur unbekannte Straßen */}
